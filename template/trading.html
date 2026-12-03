@@ -1,0 +1,2129 @@
+<!-- 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>VulcanTrader - Trading</title>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        [x-cloak] { display: none !important; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1b1b1b 0%, #14131b 50%, #0d0b16 100%);
+            color: #e8e5ef;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(110deg, #4c1d95 0%, #7c3aed 45%, #60a5fa 100%);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .brand { color: #fff; font-size: 1.5rem; font-weight: 600; text-decoration: none; }
+        .nav-link {
+            color: #fff; text-decoration: none; padding: 0.5rem 0.85rem;
+            border-radius: 4px; margin-left: 0.25rem;
+            border: 1px solid transparent; transition: all 0.3s ease;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+        .nav-link.active {
+            background: linear-gradient(135deg, rgba(139,124,246,0.1), rgba(52,22,100,0.1));
+            border-color: #8b7cf6; box-shadow: 0 0 10px rgba(139,124,246,0.3);
+        }
+        .btn {
+            background: linear-gradient(135deg, #4c17ad 0%, #341664 50%, #190538 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px; padding: 0.5rem 1rem; font-weight: 500;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 0 10px rgba(139,124,246,0.3); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-danger { background: linear-gradient(135deg, #dc2626, #991b1b); }
+
+        .content { max-width: 95%; margin: 0 auto; padding: 2rem; }
+
+        .card {
+            background: linear-gradient(135deg, #1b1b1b 0%, #14131b 50%, #0d0b16 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
+        .card h3 {
+            background: linear-gradient(110deg, #4c1d95 0%, #7c3aed 45%, #60a5fa 100%);
+            margin: -1.5rem -1.5rem 1rem -1.5rem;
+            padding: 1rem 1.5rem;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #e8e5ef; font-size: 1.125rem; font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .form-input, select {
+            background: rgba(255,255,255,0.05); color: #e8e5ef;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.9rem;
+        }
+        .form-input:focus, select:focus { outline: none; border-color: #8b7cf6; }
+
+        /* status pill */
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.78rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8;
+            box-shadow: 0 0 8px #7ee2a8; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+        .status-dot.stopped { background: #f4879b; box-shadow: 0 0 8px #f4879b; }
+
+        /* metrics grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.75rem;
+        }
+        .metric {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .metric:hover { background: rgba(255,255,255,0.05); transform: translateY(-2px); }
+        .metric-label {
+            font-size: 0.75rem; color: #9891a8;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            margin-bottom: 0.4rem; text-align: center;
+        }
+        .metric-value { font-size: 1.25rem; font-weight: 600; color: #e8e5ef; }
+        .pos { color: #7ee2a8; text-shadow: 0 0 10px rgba(126,226,168,0.3); }
+        .neg { color: #f4879b; text-shadow: 0 0 10px rgba(244,135,155,0.3); }
+        .neu { color: #e3b341; text-shadow: 0 0 10px rgba(227,179,65,0.3); }
+
+        /* monthly/daily boxes */
+        .period-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+        .period-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.85rem 0.65rem;
+            min-width: 130px; max-width: 160px; flex: 1;
+            display: flex; flex-direction: column; gap: 0.35rem;
+            transition: all 0.3s ease;
+        }
+        .period-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(139,124,246,0.15);
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+        }
+        .period-header {
+            font-size: 0.8rem; font-weight: 600; color: #e8e5ef; text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 0.4rem; margin-bottom: 0.25rem;
+        }
+        .period-row { display: flex; justify-content: space-between; font-size: 0.78rem; }
+        .period-row .lbl { color: #9891a8; }
+        .period-row .val { font-weight: 600; }
+
+        /* tables */
+        .table-wrap { overflow-x: auto; max-height: 600px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th {
+            background: linear-gradient(135deg, #0f0f23, #1a1a3e);
+            color: #9891a8; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 0.6rem 0.5rem; text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap; font-size: 0.72rem;
+            position: sticky; top: 0; z-index: 1;
+        }
+        td {
+            padding: 0.5rem 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #e8e5ef; white-space: nowrap;
+        }
+        tbody tr:hover { background: rgba(139,124,246,0.08); }
+        .pair-cell { font-weight: 600; color: #8b7cf6; }
+        .side-long { color: #7ee2a8; font-weight: 600; }
+        .side-short { color: #f4879b; font-weight: 600; }
+        .badge {
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px;
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em;
+        }
+        .badge-open { background: rgba(126,226,168,0.15); color: #7ee2a8; border: 1px solid rgba(126,226,168,0.3); }
+        .badge-closed { background: rgba(139,147,163,0.15); color: #9891a8; border: 1px solid rgba(139,147,163,0.3); }
+
+        .toggle-check {
+            appearance: none; -webkit-appearance: none;
+            width: 17px; height: 17px; border-radius: 4px;
+            background: rgba(127,178,247,0.15); border: 1px solid rgba(127,178,247,0.45);
+            cursor: pointer; position: relative; vertical-align: middle;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .toggle-check:checked {
+            background: rgba(126,226,168,0.18); border-color: rgba(126,226,168,0.55);
+        }
+        .toggle-check:checked::after {
+            content: ''; position: absolute; left: 5px; top: 2px;
+            width: 4px; height: 8px;
+            border: solid #7ee2a8; border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .toggle-check:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .icon-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; margin: 2px 2px 2px 0;
+            border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.05); color: #aab0c0;
+            font-size: 0.85rem; line-height: 1; font-variant-emoji: text;
+            cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease;
+        }
+        .icon-btn:hover:not(:disabled) { filter: brightness(1.35); transform: translateY(-1px); }
+        .icon-btn:active:not(:disabled) { transform: translateY(0); }
+        .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .icon-btn.success { background: rgba(126,226,168,0.16); border-color: rgba(126,226,168,0.4); color: #7ee2a8; }
+        .icon-btn.danger  { background: rgba(244,135,155,0.16); border-color: rgba(244,135,155,0.4); color: #f4879b; }
+        .icon-btn.info    { background: rgba(127,178,247,0.16); border-color: rgba(127,178,247,0.4); color: #7fb2f7; }
+        .icon-btn.warn    { background: rgba(227,179,65,0.16); border-color: rgba(227,179,65,0.4); color: #e3b341; }
+        .icon-btn.accent  { background: rgba(139,124,246,0.16); border-color: rgba(139,124,246,0.45); color: #cdc4ff; }
+
+        .alert {
+            background: linear-gradient(135deg, rgba(185,28,28,0.1), rgba(127,29,29,0.1));
+            border: 1px solid rgba(244,135,155,0.3);
+            border-radius: 8px; padding: 1rem; margin-bottom: 1rem; color: #fca5a5;
+        }
+        .loading { text-align: center; padding: 2.5rem; color: #9891a8; }
+        .spinner {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-left-color: #8b7cf6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.6rem; vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 768px) { .pair-grid { grid-template-columns: 1fr; } }
+        .pair-section h4 {
+            color: #9891a8; font-size: 0.85rem;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .quality-bar {
+            display: inline-block; width: 50px; height: 6px;
+            background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;
+            vertical-align: middle; margin-right: 0.4rem;
+        }
+        .quality-bar > span { display: block; height: 100%; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/theme.css?v=45">
+</head>
+<body>
+<div id="app" x-data="tradingApp()" x-init="init()">
+    <nav class="navbar">
+        <div style="display:flex; align-items:center;">
+            <a href="/trading" class="brand">VulcanTrader <span style="font-size:0.6em; opacity:0.7; font-weight:400;" x-text="status && status.version ? 'v'+status.version : 'v1.3'"></span></a>
+            <div class="seg-track" style="margin-left: 2rem;">
+                <a href="/trading" class="nav-link active">Trading</a>
+                <a href="/backtester" class="nav-link">Backtester</a>
+                <a href="/datamanager" class="nav-link">Data Manager</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span class="nav-updated" title="Auto-refreshes every 10s">updated <span x-text="lastUpdated || '--:--:--'"></span></span>
+            <button class="icon-btn" @click="refreshAll()" :disabled="loading" title="Refresh now">&#8635;</button>
+            <button class="icon-btn" @click="logout()" title="Logout">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div x-show="error" class="alert"><strong>Error:</strong> <span x-text="error"></span></div>
+
+        <div class="layout" :class="sideCollapsed ? 'side-collapsed' : ''">
+          <aside class="side">
+            <div class="card side-card">
+                <div class="side-tabs">
+                    <span class="seg-track">
+                        <button class="side-tab" :class="sideTab === 'bots' ? 'active' : ''" @click="sideTab = 'bots'">Bots</button>
+                        <button class="side-tab" :class="sideTab === 'metrics' ? 'active' : ''" @click="sideTab = 'metrics'">Metrics</button>
+                        <button class="side-tab" :class="sideTab === 'periods' ? 'active' : ''" @click="sideTab = 'periods'">Periods</button>
+                        <button class="side-tab" :class="sideTab === 'pairs' ? 'active' : ''" @click="sideTab = 'pairs'">Pairs</button>
+                        <button class="side-tab" :class="sideTab === 'log' ? 'active' : ''" @click="sideTab = 'log'">Log</button>
+                    </span>
+                    <button class="side-collapse" @click="sideCollapsed = !sideCollapsed"
+                            :title="sideCollapsed ? 'Show panel' : 'Hide panel'"
+                            x-text="sideCollapsed ? '»' : '«'"></button>
+                </div>
+                <div class="side-body">
+                    <div x-cloak x-show="sideTab === 'bots'">
+                        <div class="side-head">
+                            <!-- The "· viewing X (back)" line lived here. The
+                                 selected bot card already shows its own .sel
+                                 state, and clicking it again clears the filter
+                                 (see viewConfigDashboard), so the label was
+                                 redundant. The spacer slot now holds the "new
+                                 bot" button so the toggle stays on the right. -->
+                            <button class="icon-btn" @click="openNewConfig()" title="New bot config">&#43;</button>
+                            <label class="side-toggle">
+                                Show non-bots
+                                <input type="checkbox" class="toggle-check" x-model="showNonBots" @change="loadMeta()">
+                            </label>
+                        </div>
+                    <div class="bot-list">
+                        <template x-for="cfg in configs" :key="cfg.name">
+                            <div class="bot-card" :class="viewingBot === cfg.account_name ? 'sel' : ''">
+                                <div class="bot-row">
+                                    <a href="#" class="bot-name" :class="cfg.running ? '' : 'off'"
+                                       :title="cfg.running ? 'Click to load live trades/stats for this bot' : 'Bot is not running'"
+                                       @click.prevent="viewConfigDashboard(cfg)"
+                                       x-text="cfg.name"></a>
+                                    <span class="badge"
+                                          :class="cfg.running ? 'badge-open' : (cfg.crashed ? 'badge-crashed' : 'badge-closed')"
+                                          x-text="cfg.running ? 'running' : (cfg.crashed ? 'crashed' : 'stopped')"></span>
+                                </div>
+                                <div class="bot-row bot-meta">
+                                    <span>
+                                        <b :class="cfg.dry_run ? '' : 'neg'" x-text="cfg.dry_run ? 'Paper' : 'LIVE'"></b>
+                                        <span x-text="cfg.exchange || '-'"></span>
+                                        <!-- CPU is per-bot either way (per-process for subprocess bots,
+                                             per-thread for single_process_mode ones). RAM is only
+                                             per-bot for subprocess bots - in-process bots share one
+                                             address space, so the figure is the whole dashboard
+                                             process's and is marked "shared" to say so. -->
+                                        <template x-if="cfg.running">
+                                            <span>
+                                                &middot;
+                                                <span :title="cfg.cpu_percent == null ? 'Measuring - updates on the next 10s poll'
+                                                              : (cfg.in_process ? 'CPU for this bot, measured per-thread' : 'CPU')"
+                                                      x-text="fmtCpu(cfg.cpu_percent)"></span>
+                                                <span :title="cfg.memory_mb == null ? 'Measuring - updates on the next 10s poll'
+                                                              : (cfg.in_process ? 'RAM of the whole dashboard process - in-process bots (single_process_mode) share one address space, so per-bot RAM cannot be measured separately' : 'RAM')"
+                                                      x-text="fmtMem(cfg.memory_mb) + (cfg.in_process && cfg.memory_mb != null ? ' shared' : '')"></span>
+                                            </span>
+                                        </template>
+                                    </span>
+                                    <label class="bot-auto" title="Start this bot automatically">
+                                        <input type="checkbox" class="toggle-check" :checked="cfg.auto_start"
+                                               :disabled="configBusy === cfg.name"
+                                               @change="setConfigField(cfg, 'auto_start', $event.target.checked)">
+                                        Auto
+                                    </label>
+                                </div>
+                                <select class="form-input bot-strat"
+                                        :value="cfg.strategy || ''"
+                                        @change="setConfigField(cfg, 'strategy', $event.target.value)"
+                                        :disabled="configBusy === cfg.name">
+                                    <option value="">&mdash; no strategy &mdash;</option>
+                                    <template x-for="s in strategies" :key="s.name">
+                                        <option :value="s.name" x-text="s.name"></option>
+                                    </template>
+                                </select>
+                                <div class="bot-actions">
+                                    <button class="icon-btn success" @click="startConfigBot(cfg)"
+                                            :disabled="configBusy === cfg.name || cfg.running || !cfg.strategy"
+                                            :title="!cfg.strategy ? 'Set a strategy first' : 'Start'">&#9654;</button>
+                                    <button class="icon-btn danger" @click="stopConfigBot(cfg)"
+                                            :disabled="configBusy === cfg.name || !cfg.running"
+                                            title="Stop">&#9632;</button>
+                                    <button class="icon-btn info" @click="openConfigEditor(cfg)"
+                                            :disabled="configBusy === cfg.name" title="Edit JSON">&#9998;</button>
+                                    <button class="icon-btn warn" @click="duplicateConfig(cfg)"
+                                            :disabled="configBusy === cfg.name" title="Duplicate">&#10697;</button>
+                                    <button class="icon-btn accent" @click="renameConfig(cfg)"
+                                            :disabled="configBusy === cfg.name || cfg.running"
+                                            :title="cfg.running ? 'Stop the bot first to rename' : 'Rename'">Aa</button>
+                                    <button class="icon-btn danger" @click="deleteConfig(cfg)"
+                                            :disabled="configBusy === cfg.name || cfg.running" title="Delete">&#10005;</button>
+                                </div>
+                            </div>
+                        </template>
+                        <div x-show="configs.length === 0" class="side-empty">No configs found.</div>
+                    </div>
+                    </div>
+
+                    <div x-cloak x-show="sideTab === 'metrics'">
+                        <div class="side-sub">Closed: <b x-text="closedEnriched.length"></b> &middot; Open: <b x-text="openEnriched.length"></b></div>
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <div class="metric-label">Win Rate</div>
+                            <div class="metric-value" :class="metrics.winRate >= 50 ? 'pos' : 'neg'"
+                                 x-text="metrics.winRate.toFixed(2) + '%'"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Trades</div>
+                            <div class="metric-value">
+                                <span x-text="metrics.totalTrades"></span>
+                                <span class="metric-sub">
+                                    <span class="pos" x-text="metrics.wins"></span> W
+                                    &middot;
+                                    <span class="neg" x-text="metrics.losses"></span> L
+                                </span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">PnL</div>
+                            <div class="metric-value" :class="metrics.totalPnl >= 0 ? 'pos' : 'neg'"
+                                 x-text="fmt(metrics.totalPnl)"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">ROI</div>
+                            <div class="metric-value" :class="metrics.roi >= 0 ? 'pos' : 'neg'"
+                                 x-text="metrics.roi.toFixed(2) + '%'"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Sharpe</div>
+                            <div class="metric-value" :class="metrics.sharpe >= 1 ? 'pos' : (metrics.sharpe < 0 ? 'neg' : '')"
+                                 x-text="metrics.sharpe.toFixed(2)"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Profit Factor</div>
+                            <div class="metric-value" :class="metrics.profitFactor >= 1 ? 'pos' : 'neg'"
+                                 x-text="isFinite(metrics.profitFactor) ? metrics.profitFactor.toFixed(2) : '∞'"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Expectancy R</div>
+                            <div class="metric-value" :class="metrics.expectancyR >= 0 ? 'pos' : 'neg'"
+                                 x-text="metrics.expectancyR.toFixed(3)"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">R : R</div>
+                            <div class="metric-value" x-text="metrics.rr.toFixed(2)"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">CAGR</div>
+                            <div class="metric-value" :class="metrics.cagr >= 0 ? 'pos' : 'neg'"
+                                 x-text="metrics.cagr.toFixed(2) + '%'"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Max Drawdown</div>
+                            <div class="metric-value neg">
+                                <span x-text="metrics.maxDrawdownPct.toFixed(2) + '%'"></span>
+                                <span class="metric-sub" x-text="fmt(metrics.maxDrawdownAbs)"></span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Starting Capital</div>
+                            <div class="metric-value" x-text="fmt(metrics.startingCapital)"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Avg Profit</div>
+                            <div class="metric-value" :class="metrics.avgProfitPct >= 0 ? 'pos' : 'neg'">
+                                <span x-text="metrics.avgProfitPct.toFixed(2) + '%'"></span>
+                                <span class="metric-sub" x-text="fmt(metrics.avgProfit)"></span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Longs vs Shorts</div>
+                            <div class="metric-value">
+                                <span class="pos" x-text="metrics.longs"></span>
+                                <span style="color:var(--text-mute);">/</span>
+                                <span class="neg" x-text="metrics.shorts"></span>
+                                <span class="metric-sub">long / short</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">SQN</div>
+                            <div class="metric-value"
+                                 :class="metrics.sqn == null ? '' : (metrics.sqn >= 2 ? 'pos' : (metrics.sqn < 1 ? 'neg' : ''))"
+                                 :style="metrics.sqn == null ? 'color:var(--text-mute);' : ''"
+                                 :title="metrics.sqn == null ? 'Needs at least 2 closed trades' : 'System Quality Number (Van Tharp)'"
+                                 x-text="metrics.sqn == null ? '\u2013' : metrics.sqn.toFixed(2)"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Sortino</div>
+                            <div class="metric-value"
+                                 :class="metrics.sortino == null ? '' : (metrics.sortino >= 0 ? 'pos' : 'neg')"
+                                 :style="metrics.sortino == null ? 'color:var(--text-mute);' : ''"
+                                 :title="metrics.sortino == null ? 'Needs at least 2 days of returns' : 'Downside-risk-adjusted return, annualised'"
+                                 x-text="metrics.sortino == null ? '\u2013'
+                                         : (isFinite(metrics.sortino) ? metrics.sortino.toFixed(2) : '\u221e')"></div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Avg Trade Duration</div>
+                            <div class="metric-value" x-text="formatMinutes(metrics.avgDurationMin)"></div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div x-cloak x-show="sideTab === 'periods'">
+                        <template x-if="monthly.length > 0">
+                          <div>
+                            <h4 class="side-h">Monthly Performance</h4>
+                        <div class="period-grid">
+                            <template x-for="m in monthly" :key="m.label">
+                                <div class="period-box">
+                                    <div class="period-header" x-text="m.label"></div>
+                                    <div class="period-row"><span class="lbl">Trades</span><span class="val" x-text="m.trades"></span></div>
+                                    <div class="period-row"><span class="lbl">Win%</span><span class="val" :class="m.winRate >= 50 ? 'pos' : 'neg'" x-text="m.winRate.toFixed(1) + '%'"></span></div>
+                                    <div class="period-row"><span class="lbl">PnL</span><span class="val" :class="m.pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(m.pnl)"></span></div>
+                                    <div class="period-row"><span class="lbl">ROI</span><span class="val" :class="m.roi >= 0 ? 'pos' : 'neg'" x-text="m.roi.toFixed(2) + '%'"></span></div>
+                                    <div class="period-row"><span class="lbl">PF</span><span class="val" x-text="isFinite(m.pf) ? m.pf.toFixed(2) : '∞'"></span></div>
+                                </div>
+                            </template>
+                        </div>
+                          </div>
+                        </template>
+                        <template x-if="daily.length > 0">
+                          <div style="margin-top:1rem;">
+                            <h4 class="side-h">Daily Performance (last 30)</h4>
+                        <div class="period-grid">
+                            <template x-for="d in daily.slice(-30)" :key="d.label">
+                                <div class="period-box">
+                                    <div class="period-header" x-text="d.label"></div>
+                                    <div class="period-row"><span class="lbl">Trades</span><span class="val" x-text="d.trades"></span></div>
+                                    <div class="period-row"><span class="lbl">Win%</span><span class="val" :class="d.winRate >= 50 ? 'pos' : 'neg'" x-text="d.winRate.toFixed(1) + '%'"></span></div>
+                                    <div class="period-row"><span class="lbl">PnL</span><span class="val" :class="d.pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(d.pnl)"></span></div>
+                                    <div class="period-row"><span class="lbl">ROI</span><span class="val" :class="d.roi >= 0 ? 'pos' : 'neg'" x-text="d.roi.toFixed(2) + '%'"></span></div>
+                                </div>
+                            </template>
+                        </div>
+                          </div>
+                        </template>
+                        <div x-show="monthly.length === 0 && daily.length === 0" class="side-empty">No closed trades yet.</div>
+                    </div>
+
+                    <div x-cloak x-show="sideTab === 'pairs'">
+                        <div class="side-head" x-show="pairs.length > 0">
+                            <span class="side-sub" style="margin:0;">
+                                <b x-text="pairs.length"></b> pairs traded
+                            </span>
+                            <select class="form-input" style="width:auto; padding:0.25rem 0.5rem;"
+                                    x-model.number="pairsLimit" title="How many pairs to list in each table">
+                            <option :value="10">Top 10</option>
+                            <option :value="25">Top 25</option>
+                            <option :value="50">Top 50</option>
+                            <option :value="0">All pairs</option>
+                            </select>
+                        </div>
+                        <template x-if="pairs.length > 0">
+                        <div class="pair-grid">
+                            <div class="pair-section">
+                                <h4 x-text="'Top ' + Math.min(pairsShown, pairs.length) + ' Performers'"></h4>
+                                <div class="table-wrap" style="max-height:400px;">
+                                    <table>
+                                        <thead><tr>
+                                            <th>Pair</th><th>#</th><th>PnL</th><th>Sharpe</th><th>PF</th><th>DD%</th>
+                                        </tr></thead>
+                                        <tbody>
+                                            <template x-for="p in bestPairs" :key="'b-' + p.pair">
+                                                <tr>
+                                                    <td class="pair-cell" x-text="p.pair"></td>
+                                                    <td x-text="p.trades"></td>
+                                                    <td :class="p.pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(p.pnl)"></td>
+                                                    <td :class="p.sharpe == null ? '' : (p.sharpe >= 0 ? 'pos' : 'neg')"
+                                                        :style="p.sharpe == null ? 'color:var(--text-mute);' : ''"
+                                                        :title="p.sharpe == null ? 'Needs at least 2 closed trades on this pair' : ''"
+                                                        x-text="p.sharpe == null ? '–' : p.sharpe.toFixed(2)"></td>
+                                                    <td x-text="isFinite(p.pf) ? p.pf.toFixed(2) : '∞'"></td>
+                                                    <td class="neg" x-text="p.maxDd.toFixed(2) + '%'"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="pair-section">
+                                <h4 x-text="'Bottom ' + Math.min(pairsShown, pairs.length) + ' Performers'"></h4>
+                                <div class="table-wrap" style="max-height:400px;">
+                                    <table>
+                                        <thead><tr>
+                                            <th>Pair</th><th>#</th><th>PnL</th><th>Sharpe</th><th>PF</th><th>DD%</th>
+                                        </tr></thead>
+                                        <tbody>
+                                            <template x-for="p in worstPairs" :key="'w-' + p.pair">
+                                                <tr>
+                                                    <td class="pair-cell" x-text="p.pair"></td>
+                                                    <td x-text="p.trades"></td>
+                                                    <td :class="p.pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(p.pnl)"></td>
+                                                    <td :class="p.sharpe == null ? '' : (p.sharpe >= 0 ? 'pos' : 'neg')"
+                                                        :style="p.sharpe == null ? 'color:var(--text-mute);' : ''"
+                                                        :title="p.sharpe == null ? 'Needs at least 2 closed trades on this pair' : ''"
+                                                        x-text="p.sharpe == null ? '–' : p.sharpe.toFixed(2)"></td>
+                                                    <td x-text="isFinite(p.pf) ? p.pf.toFixed(2) : '∞'"></td>
+                                                    <td class="neg" x-text="p.maxDd.toFixed(2) + '%'"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        </template>
+                        <div x-show="pairs.length === 0" class="side-empty">No closed trades yet.</div>
+                    </div>
+                    <div x-cloak x-show="sideTab === 'log'">
+                        <div class="side-head">
+                            <span class="seg">
+                                <button @click="logTab='messages'; loadLogs()"
+                                        :class="logTab==='messages' ? 'on' : ''">Messages</button>
+                                <button @click="logTab='console'; loadConsoleLogs()"
+                                        :class="logTab==='console' ? 'on' : ''">Console</button>
+                            </span>
+                            <span style="display:flex; gap:0.35rem; align-items:center;">
+                                <template x-if="logTab==='messages'">
+                                    <select x-model="logsFilter" class="form-input" style="padding:0.2rem 0.4rem; width:auto;">
+                                        <option value="all">All</option>
+                                        <option value="trade">Trades</option>
+                                        <option value="status">Status</option>
+                                    </select>
+                                </template>
+                                <button class="icon-btn" title="Refresh"
+                                        @click="logTab==='messages' ? loadLogs() : loadConsoleLogs()">&#8635;</button>
+                            </span>
+                        </div>
+
+                        <!-- Messages tab -->
+                        <template x-if="logTab==='messages'">
+                            <div style="font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size:0.78rem; max-height:400px; overflow-y:auto;
+                                        background:rgba(0,0,0,0.25); border-radius:6px; padding:0.75rem;">
+                                <template x-if="logs.length === 0">
+                                    <div style="color:#9891a8; text-align:center; padding:1rem;">No log messages yet.</div>
+                                </template>
+                                <template x-for="(m, i) in logs.filter(m => logsFilter === 'all' || (logsFilter === 'trade' && ['buy','sell','entry','exit','open_trade','close_trade','trade_cancel'].some(k => (m.type||'').toLowerCase().includes(k))) || (logsFilter === 'status' && (m.type||'').toLowerCase().includes('status') || (m.type||'').toLowerCase().includes('startup')))" :key="i">
+                                    <div style="display:flex; gap:0.75rem; border-bottom:1px solid rgba(255,255,255,0.04); padding:0.25rem 0; line-height:1.5;">
+                                        <span style="color:#9891a8; white-space:nowrap; flex-shrink:0;" x-text="m.received_at ? m.received_at.replace('T',' ').slice(0,19) : ''"></span>
+                                        <span class="badge"
+                                              :class="(m.type||'').includes('buy') || (m.type||'').includes('entry') || (m.type||'').includes('open') ? 'badge-open' : ((m.type||'').includes('sell') || (m.type||'').includes('exit') || (m.type||'').includes('close') ? 'badge-closed' : '')"
+                                              style="flex-shrink:0; align-self:flex-start;"
+                                              x-text="m.type || '?'"></span>
+                                        <span style="color:#e8e5ef; word-break:break-word;"
+                                              x-text="m.status || m.message || (m.pair ? m.pair + (m.profit_amount != null ? ' · PnL ' + (m.profit_amount >= 0 ? '+' : '') + (+m.profit_amount).toFixed(2) : '') + (m.stake_amount != null ? ' · stake ' + (+m.stake_amount).toFixed(2) : '') : JSON.stringify(m).slice(0,120))"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Console tab -->
+                        <template x-if="logTab==='console'">
+                            <div style="font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size:0.75rem; max-height:400px; overflow-y:auto;
+                                        background:rgba(0,0,0,0.35); border-radius:6px; padding:0.75rem;">
+                                <template x-if="consoleLogs.length === 0">
+                                    <div style="color:#9891a8; text-align:center; padding:1rem;">No console output yet.</div>
+                                </template>
+                                <template x-for="(l, i) in consoleLogs" :key="i">
+                                    <div style="padding:0.1rem 0; line-height:1.4; white-space:pre-wrap; word-break:break-all;"
+                                         :style="l.level==='ERROR' ? 'color:#f4879b;' : l.level==='WARNING' ? 'color:#e3b341;' : l.level==='DEBUG' ? 'color:#7ee2a8;' : 'color:#e8e5ef;'"
+                                         x-text="l.line"></div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+          </aside>
+
+          <main class="main">
+            <!-- Inside <main>, not above .layout: sitting outside the grid it
+                 pushed the whole sidebar+main row down, so the spinner appeared
+                 above the Bots/Log panel instead of beside it. -->
+            <div x-show="loading && allTrades.length === 0" class="loading">
+                <span class="spinner"></span> Loading trades...
+            </div>
+            <template x-if="allTrades.length > 0 || !loading">
+              <div>
+            <!-- === PAIR CHART (TradingView-style with strategy indicators) === -->
+            <div class="card">
+                <h3>
+                    <span>
+                        Pair Chart
+                        <template x-if="selectedTrade">
+                            <span class="pc-sel">
+                                &middot; trade <b x-text="'#' + (selectedTrade.trade_id != null ? selectedTrade.trade_id : selectedTrade.__idx)"></b>
+                                <b :class="selectedTrade.is_short ? 'neg' : 'pos'"
+                                   x-text="selectedTrade.is_short ? 'SHORT' : 'LONG'"></b>
+                                <a href="#" @click.prevent="clearSelectedTrade()">(clear)</a>
+                            </span>
+                        </template>
+                    </span>
+                    <span class="pc-tools">
+                        <button class="icon-btn" @click="panChart(-1)"    title="Pan left">&#8592;</button>
+                        <button class="icon-btn" @click="zoomChart(0.8)"  title="Zoom in">+</button>
+                        <button class="icon-btn" @click="zoomChart(1.25)" title="Zoom out">&#8722;</button>
+                        <button class="icon-btn" @click="panChart(1)"     title="Pan right">&#8594;</button>
+                        <button class="icon-btn" @click="resetChartZoom()" title="Reset zoom">&#8635;</button>
+                        <label class="pc-check" title="Keep the selected trade framed">
+                            <input type="checkbox" class="toggle-check" x-model="zoomToTrade" @change="applyTradeZoom()">
+                            Zoom to trade
+                        </label>
+                        <select x-model="chartPair" @change="loadChart()" class="form-input" style="min-width:170px;">
+                            <option value="">&mdash; Select pair &mdash;</option>
+                            <template x-for="p in chartPairs" :key="p">
+                                <option :value="p" x-text="p"></option>
+                            </template>
+                        </select>
+                        <select x-model.number="chartLimit" @change="loadChart()" class="form-input">
+                            <option :value="200">200 bars</option>
+                            <option :value="500">500 bars</option>
+                            <option :value="1000">1000 bars</option>
+                            <option :value="2000">2000 bars</option>
+                            <!-- Trades can sit weeks behind the last candle; at
+                                 5m even 2000 bars only reaches ~7 days back. -->
+                            <option :value="5000">5000 bars</option>
+                            <option :value="10000">10000 bars</option>
+                            <option :value="20000">20000 bars</option>
+                        </select>
+                        <span x-show="chartLoading" class="spinner" style="width:14px;height:14px;border-width:2px;margin:0;"></span>
+                    </span>
+                </h3>
+                <div x-show="chartError" class="alert" style="margin-bottom:0.75rem;">
+                    <span x-text="chartError"></span>
+                    <template x-if="/not running|unavailable/i.test(chartError || '')">
+                        <span style="display:block; margin-top:0.35rem; font-size:0.72rem; color:var(--text-dim);">
+                            Candles and indicators are read from a running bot's DataProvider.
+                            Start a bot on the <b>Bots</b> tab, then pick the pair again.
+                        </span>
+                    </template>
+                </div>
+                <div x-show="!chartPair && !chartLoading" style="text-align:center; color:#9891a8; padding:1.5rem;">
+                    Select a pair to load candles + strategy indicators.
+                </div>
+                <template x-if="chartPair && ohlc">
+                    <div class="pc-ohlc">
+                        <b class="pc-pair" x-text="chartPair"></b>
+                        <span>O <b x-text="ohlc.o"></b></span>
+                        <span>H <b x-text="ohlc.h"></b></span>
+                        <span>L <b x-text="ohlc.l"></b></span>
+                        <span>C <b x-text="ohlc.c"></b></span>
+                        <b :class="ohlc.chg >= 0 ? 'pos' : 'neg'"
+                           x-text="(ohlc.chg >= 0 ? '+' : '') + ohlc.chg.toFixed(2) + '%'"></b>
+                        <span class="pc-dim">Vol <b x-text="ohlc.vol"></b></span>
+                    </div>
+                </template>
+                <div class="pc-legend" x-show="chartPair">
+                    <label class="pc-chip" :class="showCandles ? '' : 'off'">
+                        <input type="checkbox" x-model="showCandles" @change="renderPairChart()">
+                        <i style="background:#7ee2a8"></i>Candles
+                    </label>
+                    <label class="pc-chip" :class="showVolume ? '' : 'off'">
+                        <input type="checkbox" x-model="showVolume" @change="renderPairChart()">
+                        <i style="background:#9891a8"></i>Volume
+                    </label>
+                    <label class="pc-chip" :class="showEntry ? '' : 'off'">
+                        <input type="checkbox" x-model="showEntry" @change="renderPairChart()">
+                        <i style="background:#7ee2a8"></i>Entry
+                    </label>
+                    <label class="pc-chip" :class="showExit ? '' : 'off'">
+                        <input type="checkbox" x-model="showExit" @change="renderPairChart()">
+                        <i style="background:#f4879b"></i>Exit
+                    </label>
+                </div>
+                <!-- min-height only guards the zero-size case: x-show toggles
+                     display:none, and a Plotly chart drawn while hidden lays out
+                     at 0 and never re-measures itself. Kept small deliberately -
+                     layout.height governs the real size, so a large min-height
+                     just padded empty space under the chart.
+                     _observePairChart() resizes it once it becomes visible. -->
+                <div x-show="chartPair" id="pairChart" style="width:100%; min-height:200px;"></div>
+                <!-- Indicator toggle sits on its own row ABOVE the meta line.
+                     It is a text button, so it must NOT use .icon-btn - that
+                     class is locked to 26x24px for single-glyph controls and
+                     the label overflowed it. -->
+                <div x-show="chartPair && chartIndicators.length" style="margin-top:0.6rem;">
+                    <button class="ind-toggle"
+                            @click="showIndicatorList = !showIndicatorList"
+                            :title="showIndicatorList ? 'Hide indicator list' : 'Show indicator list'">
+                        <span x-text="showIndicatorList ? '&minus;' : '+'"></span>
+                        Indicators (<span x-text="chartIndicators.length"></span>)
+                    </button>
+                    <div x-show="showIndicatorList" x-text="chartIndicators.join(', ')"
+                         style="margin-top:0.4rem; font-size:0.72rem; color:#9891a8; line-height:1.6;"></div>
+                </div>
+                <div x-show="strategyInfo && chartPair" style="margin-top:0.5rem; font-size:0.72rem; color:#9891a8; display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+                    <span><strong style="color:#8b7cf6;" x-text="strategyInfo ? (strategyInfo.name || '?') : ''"></strong> &middot; <span x-text="strategyInfo ? (strategyInfo.timeframe || '?') : ''"></span></span>
+                    <!-- Trade counts stay visible: they explain an empty chart. -->
+                    <span x-show="chartTrades.length">Trades on chart: <span x-text="chartTrades.length - chartOffChart"></span></span>
+                    <!-- Clickable: a trade can be weeks older than the loaded
+                         candles, and no bar-count in the dropdown is an obvious
+                         guess. This works out how many bars are actually needed
+                         and reloads. -->
+                    <button x-show="chartOffChart > 0" class="ind-toggle" style="color:#e3b341;"
+                            @click="fitChartToTrades()"
+                            title="Load enough candles to bring these trades onto the chart">
+                        <span x-text="chartOffChart"></span> outside window &mdash; show
+                    </button>
+                </div>
+            </div>
+
+            <!-- === TRADE DETAIL === -->
+            <template x-if="selectedTrade">
+              <div class="card">
+                <h3>
+                    <span>Trade Detail</span>
+                    <span style="font-weight:400; font-size:0.78rem;">
+                        <b class="pair-cell" x-text="selectedTrade.pair"></b>
+                        &middot; <b :class="selectedTrade.__pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(selectedTrade.__pnl)"></b>
+                        &middot; <b :class="selectedTrade.__pnl >= 0 ? 'pos' : 'neg'"
+                                    x-text="(selectedTrade.__pnlPct * 100).toFixed(2) + '%'"></b>
+                    </span>
+                </h3>
+                <div class="td-grid">
+                    <div class="td-col">
+                        <div class="td-row"><span>Opened</span><b x-text="formatDate(selectedTrade.open_date)"></b></div>
+                        <div class="td-row"><span>Closed</span><b x-text="selectedTrade.close_date ? formatDate(selectedTrade.close_date) : 'open'"></b></div>
+                        <div class="td-row"><span>Duration</span><b x-text="formatMinutes(selectedTrade.__durationMin)"></b></div>
+                        <div class="td-row"><span>Open rate</span><b x-text="fmtRate(selectedTrade.open_rate)"></b></div>
+                        <div class="td-row"><span>Close rate</span><b x-text="fmtRate(selectedTrade.close_rate || selectedTrade.current_rate)"></b></div>
+                    </div>
+                    <div class="td-col">
+                        <div class="td-row"><span>Stake</span><b x-text="fmt(+selectedTrade.stake_amount || 0)"></b></div>
+                        <div class="td-row"><span>Leverage</span><b x-text="(+selectedTrade.leverage || 1).toFixed(1) + 'x'"></b></div>
+                        <div class="td-row"><span>R multiple</span><b :class="selectedTrade.__r >= 0 ? 'pos' : 'neg'" x-text="selectedTrade.__r.toFixed(3)"></b></div>
+                        <div class="td-row"><span>Entry quality</span>
+                            <b><span class="quality-bar"><span :style="qualityStyle(selectedTrade.__entryQ)"></span></span>
+                               <span x-text="selectedTrade.__entryQ.toFixed(0)"></span></b></div>
+                        <div class="td-row"><span>Exit quality</span>
+                            <b><template x-if="selectedTrade.__exitQ != null">
+                                 <span><span class="quality-bar"><span :style="qualityStyle(selectedTrade.__exitQ)"></span></span>
+                                 <span x-text="selectedTrade.__exitQ.toFixed(0)"></span></span>
+                               </template>
+                               <span x-show="selectedTrade.__exitQ == null" style="color:#9891a8;">-</span></b></div>
+                    </div>
+                    <div class="td-col">
+                        <div class="td-row"><span>Entry tag</span><b x-text="selectedTrade.enter_tag || '-'"></b></div>
+                        <div class="td-row"><span>Exit reason</span><b x-text="selectedTrade.exit_reason || '-'"></b></div>
+                        <div class="td-row"><span>Stop loss</span><b x-text="fmtRate(selectedTrade.stop_loss_abs != null ? selectedTrade.stop_loss_abs : selectedTrade.stop_loss)"></b></div>
+                        <div class="td-row"><span>Initial SL</span><b x-text="fmtRate(selectedTrade.initial_stop_loss_abs)"></b></div>
+                        <div class="td-row"><span>Amount</span><b x-text="selectedTrade.amount != null ? (+selectedTrade.amount).toFixed(0) : '-'"></b></div>
+                    </div>
+                    <div class="td-col td-stats">
+                        <div class="td-note">Rescaled from PnL % &mdash; not statistical measures</div>
+                        <div class="td-row"><span>R:R</span><b x-text="selectedTrade.__rr.toFixed(2)"></b></div>
+                        <div class="td-row"><span>PF</span><b x-text="isFinite(selectedTrade.__pf) ? selectedTrade.__pf.toFixed(2) : '\u221e'"></b></div>
+                        <div class="td-row"><span>Sharpe</span><b :class="selectedTrade.__sharpe >= 0 ? 'pos' : 'neg'" x-text="selectedTrade.__sharpe.toFixed(2)"></b></div>
+                        <div class="td-row"><span>Expectancy R</span><b :class="selectedTrade.__expectancyR >= 0 ? 'pos' : 'neg'" x-text="selectedTrade.__expectancyR.toFixed(3)"></b></div>
+                        <div class="td-row"><span>SNR</span><b x-text="selectedTrade.__snr.toFixed(2)"></b></div>
+                    </div>
+                </div>
+              </div>
+            </template>
+
+            <!-- === CHARTS (tabbed) === -->
+            <div class="chart-tabs">
+                <span class="seg-track">
+                    <button class="chart-tab" :class="chartTab === 'equity'    ? 'active' : ''" @click="chartTab = 'equity'">Equity Curve</button>
+                    <button class="chart-tab" :class="chartTab === 'drawdown'  ? 'active' : ''" @click="chartTab = 'drawdown'">Drawdown</button>
+                    <button class="chart-tab" :class="chartTab === 'hourlyPnl' ? 'active' : ''" @click="chartTab = 'hourlyPnl'">Hourly P&amp;L</button>
+                    <button class="chart-tab" :class="chartTab === 'hourlyPf'  ? 'active' : ''" @click="chartTab = 'hourlyPf'">Hourly PF</button>
+                    <button class="chart-tab" :class="chartTab === 'hourlyDd'  ? 'active' : ''" @click="chartTab = 'hourlyDd'">Hourly Max DD</button>
+                </span>
+            </div>
+            <div class="card chart-card">
+                <div x-cloak x-show="chartTab === 'equity'"><div id="equityChart" style="height:380px;"></div></div>
+                <div x-cloak x-show="chartTab === 'drawdown'"><div id="drawdownChart" style="height:380px;"></div></div>
+                <div x-cloak x-show="chartTab === 'hourlyPnl'"><div id="hourlyPnlChart" style="height:380px;"></div></div>
+                <div x-cloak x-show="chartTab === 'hourlyPf'"><div id="hourlyPfChart" style="height:380px;"></div></div>
+                <div x-cloak x-show="chartTab === 'hourlyDd'"><div id="hourlyDdChart" style="height:380px;"></div></div>
+            </div>
+
+            <!-- === OPEN TRADES === -->
+            <div class="card">
+                <h3>
+                    <span>Open Trades (<span x-text="openEnriched.length"></span>)</span>
+                    <span style="font-weight:400; font-size:0.8rem; color:#9891a8; text-shadow:0 1px 1px rgba(255,255,255,0.2);">
+                        Unrealized: <span :class="openUnrealized > 0 ? 'pos' : (openUnrealized < 0 ? 'neg' : 'neu')"
+                              style="text-shadow:0 1px 1px rgba(255,255,255,0.2);" x-text="fmt(openUnrealized)"></span>
+                    </span>
+                    <label style="font-size:0.75rem; font-weight:400; color:#9891a8; display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                        Show entry tag
+                        <input type="checkbox" class="toggle-check" x-model="showEntryTag">
+                    </label>
+                </h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th>#</th><th>Pair</th><th>Side</th>
+                            <th>Open</th><th>Duration</th>
+                            <th>Open Rate</th><th>Current</th>
+                            <th>Stake</th><th>Lev</th>
+                            <th>PnL</th><th>PnL %</th>
+                            <th>R</th><th>R:R</th><th>PF</th>
+                            <th>Sharpe</th><th>Expectancy R</th>
+                            <th>SNR</th><th>Entry Q</th><th>Exit Q</th>
+                            <th x-show="showEntryTag">Tag</th>
+                        </tr></thead>
+                        <tbody>
+                            <template x-for="(t, i) in openEnriched" :key="'o-' + t.__idx">
+                                <tr class="trow" :class="isSelected(t) ? 'sel' : ''" @click="selectTrade(t)">
+                                    <td x-text="i + 1"></td>
+                                    <td class="pair-cell" x-text="t.pair"></td>
+                                    <td :class="t.is_short ? 'side-short' : 'side-long'" x-text="t.is_short ? 'SHORT' : 'LONG'"></td>
+                                    <td x-text="formatDate(t.open_date)"></td>
+                                    <td x-text="formatMinutes(t.__durationMin)"></td>
+                                    <td x-text="fmtRate(t.open_rate)"></td>
+                                    <td x-text="fmtRate(t.current_rate || t.close_rate)"></td>
+                                    <td x-text="fmt(+t.stake_amount || 0)"></td>
+                                    <td x-text="(+t.leverage || 1).toFixed(1) + 'x'"></td>
+                                    <td :class="t.__pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(t.__pnl)"></td>
+                                    <td :class="t.__pnl >= 0 ? 'pos' : 'neg'" x-text="(t.__pnlPct * 100).toFixed(2) + '%'"></td>
+                                    <td :class="t.__r >= 0 ? 'pos' : 'neg'" x-text="t.__r.toFixed(3)"></td>
+                                    <td x-text="t.__rr.toFixed(2)"></td>
+                                    <td x-text="isFinite(t.__pf) ? t.__pf.toFixed(2) : '∞'"></td>
+                                    <td :class="t.__sharpe >= 0 ? 'pos' : 'neg'" x-text="t.__sharpe.toFixed(2)"></td>
+                                    <td :class="t.__expectancyR >= 0 ? 'pos' : 'neg'" x-text="t.__expectancyR.toFixed(3)"></td>
+                                    <td x-text="t.__snr.toFixed(2)"></td>
+                                    <td>
+                                        <span class="quality-bar"><span :style="qualityStyle(t.__entryQ)"></span></span>
+                                        <span x-text="t.__entryQ.toFixed(0)"></span>
+                                    </td>
+                                    <td>
+                                        <template x-if="t.__exitQ != null">
+                                            <span>
+                                                <span class="quality-bar"><span :style="qualityStyle(t.__exitQ)"></span></span>
+                                                <span x-text="t.__exitQ.toFixed(0)"></span>
+                                            </span>
+                                        </template>
+                                        <span x-show="t.__exitQ == null" style="color:#9891a8;">-</span>
+                                    </td>
+                                    <td x-show="showEntryTag" style="color:#9891a8;" x-text="t.enter_tag || '-'"></td>
+                                </tr>
+                            </template>
+                            <template x-if="openEnriched.length === 0">
+                                <tr>
+                                    <td colspan="20" style="text-align:center; color:#9891a8; padding:1.5rem;">
+                                        No open trades
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- === CLOSED TRADES === -->
+            <div class="card">
+                <h3>
+                    <span>Closed Trades (<span x-text="closedEnriched.length"></span>)</span>
+                    <input x-model="closedFilter" placeholder="Filter pair…" class="form-input" style="font-size:0.8rem;">
+                    <label style="font-size:0.75rem; font-weight:400; color:#9891a8; display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                        Show exit reason
+                        <input type="checkbox" class="toggle-check" x-model="showExitReason">
+                    </label>
+                </h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th>#</th><th>Pair</th><th>Side</th>
+                            <!-- Close datetime dropped: Open + Duration already
+                                 pin down when the trade ended, and the column
+                                 was the widest thing pushing this table into a
+                                 horizontal scroll. -->
+                            <th>Open</th><th>Duration</th>
+                            <th>Open Rate</th><th>Close Rate</th>
+                            <th>PnL</th><th>PnL %</th>
+                            <th>R</th><th>R:R</th><th>PF</th>
+                            <th>Sharpe</th><th>Expectancy R</th>
+                            <th>SNR</th><th>Entry Q</th><th>Exit Q</th>
+                            <th x-show="showExitReason">Exit</th>
+                        </tr></thead>
+                        <tbody>
+                            <template x-for="(t, i) in filteredClosed" :key="'c-' + t.__idx">
+                                <tr class="trow" :class="isSelected(t) ? 'sel' : ''" @click="selectTrade(t)">
+                                    <td x-text="i + 1"></td>
+                                    <td class="pair-cell" x-text="t.pair"></td>
+                                    <td :class="t.is_short ? 'side-short' : 'side-long'" x-text="t.is_short ? 'SHORT' : 'LONG'"></td>
+                                    <td x-text="formatDate(t.open_date)"></td>
+                                    <td x-text="formatMinutes(t.__durationMin)"></td>
+                                    <td x-text="fmtRate(t.open_rate)"></td>
+                                    <td x-text="fmtRate(t.close_rate)"></td>
+                                    <td :class="t.__pnl >= 0 ? 'pos' : 'neg'" x-text="fmt(t.__pnl)"></td>
+                                    <td :class="t.__pnl >= 0 ? 'pos' : 'neg'" x-text="(t.__pnlPct * 100).toFixed(2) + '%'"></td>
+                                    <td :class="t.__r >= 0 ? 'pos' : 'neg'" x-text="t.__r.toFixed(3)"></td>
+                                    <td x-text="t.__rr.toFixed(2)"></td>
+                                    <td x-text="isFinite(t.__pf) ? t.__pf.toFixed(2) : '∞'"></td>
+                                    <td :class="t.__sharpe >= 0 ? 'pos' : 'neg'" x-text="t.__sharpe.toFixed(2)"></td>
+                                    <td :class="t.__expectancyR >= 0 ? 'pos' : 'neg'" x-text="t.__expectancyR.toFixed(3)"></td>
+                                    <td x-text="t.__snr.toFixed(2)"></td>
+                                    <td>
+                                        <span class="quality-bar"><span :style="qualityStyle(t.__entryQ)"></span></span>
+                                        <span x-text="t.__entryQ.toFixed(0)"></span>
+                                    </td>
+                                    <td>
+                                        <span class="quality-bar"><span :style="qualityStyle(t.__exitQ)"></span></span>
+                                        <span x-text="t.__exitQ.toFixed(0)"></span>
+                                    </td>
+                                    <td x-show="showExitReason" style="color:#9891a8;" x-text="t.exit_reason || '-'"></td>
+                                </tr>
+                            </template>
+                            <template x-if="filteredClosed.length === 0">
+                                <tr>
+                                    <td colspan="18" style="text-align:center; color:#9891a8; padding:1.5rem;">
+                                        No closed trades
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+              </div>
+            </template>
+          </main>
+        </div>
+
+        <!-- === NEW CONFIG MODAL === -->
+        <div x-show="newConfig.open" x-cloak
+             style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:2000; display:flex; align-items:center; justify-content:center;"
+             @click.self="closeNewConfig()">
+            <div class="card" style="width:min(420px, 92vw); margin-bottom:0;">
+                <h3>New bot config</h3>
+                <div x-show="newConfig.error" class="alert" style="margin-bottom:0.75rem;" x-text="newConfig.error"></div>
+                <label class="side-h" style="display:block;">Name</label>
+                <input type="text" class="form-input" x-model="newConfig.name" placeholder="e.g. myBinanceBot"
+                       style="width:100%; margin-bottom:0.9rem;" @keydown.enter="createConfig()">
+                <label class="side-h" style="display:block;">Start from</label>
+                <select class="form-input" x-model="newConfig.source" style="width:100%;">
+                    <option value="">&mdash; Blank &mdash;</option>
+                    <optgroup label="Your configs" x-show="configs.length">
+                        <template x-for="c in configs" :key="c.name">
+                            <option :value="c.name" x-text="c.name"></option>
+                        </template>
+                    </optgroup>
+                    <optgroup label="Examples" x-show="newConfig.examples.length">
+                        <template x-for="ex in newConfig.examples" :key="ex.name">
+                            <option :value="'example:' + ex.name" x-text="ex.name + (ex.exchange ? ' (' + ex.exchange + ')' : '')"></option>
+                        </template>
+                    </optgroup>
+                </select>
+                <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+                    <button class="btn" @click="closeNewConfig()">Cancel</button>
+                    <button class="btn" @click="createConfig()" :disabled="newConfig.saving || !newConfig.name.trim()">
+                        <span x-text="newConfig.saving ? 'Creating…' : 'Create'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- === CONFIG JSON EDITOR MODAL === -->
+        <div x-show="configEditor.open" x-cloak
+             style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:2000; display:flex; align-items:center; justify-content:center;"
+             @click.self="closeConfigEditor()">
+            <div class="card" style="width:min(720px, 92vw); max-height:85vh; display:flex; flex-direction:column; margin-bottom:0;">
+                <h3 x-text="'Edit ' + configEditor.name + '.json'"></h3>
+                <div x-show="configEditor.error" class="alert" style="margin-bottom:0.75rem;" x-text="configEditor.error"></div>
+                <textarea x-model="configEditor.content" spellcheck="false"
+                          style="flex:1; min-height:400px; width:100%; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size:0.8rem;
+                                 background:rgba(0,0,0,0.35); color:#e8e5ef; border:1px solid rgba(255,255,255,0.1);
+                                 border-radius:6px; padding:0.75rem; resize:vertical;"></textarea>
+                <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1rem;">
+                    <button class="btn" @click="closeConfigEditor()">Cancel</button>
+                    <button class="btn" @click="saveConfigEditor()" :disabled="configEditor.saving">
+                        <span x-text="configEditor.saving ? 'Saving…' : 'Save'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function tradingApp() {
+    return {
+        token: localStorage.getItem('VulcanTrader_token') || '',
+        status: null,
+        openTrades: [],
+        closedTrades: [],
+        loading: false,
+        error: null,
+        closedFilter: '',
+        startingCapital: 1000,
+        _timer: null,
+        strategyInfo: null,
+        chartPair: '',
+        chartLimit: 500,
+        chartData: null,
+        chartTrades: [],
+        chartOffChart: 0,   // trades older than the loaded candle window
+        showIndicatorList: false,   // indicator names collapsed by default
+        chartIndicators: [],
+        chartLoading: false,
+        chartError: null,
+        logs: [],
+        logsFilter: 'all',
+        logTab: 'messages',
+        chartTab: 'equity',
+        sideTab: 'bots',
+        pairsLimit: 10,
+        sideCollapsed: false,
+        selectedTrade: null,
+        zoomToTrade: true,
+        showCandles: true,
+        showVolume: true,
+        showEntry: true,
+        showExit: true,
+        chartTradesSkipped: 0,
+        lastUpdated: '',
+        consoleLogs: [],
+        configs: [],
+        strategies: [],
+        configEditor: { open: false, name: '', content: '', saving: false, error: '' },
+        newConfig: { open: false, name: '', source: '', examples: [], saving: false, error: '' },
+        configBusy: '',
+        viewingBot: null,
+        showNonBots: false,
+        showEntryTag: false,
+        showExitReason: false,
+
+        get allTrades() { return this.openTrades.concat(this.closedTrades); },
+        get ohlc() {
+            const cs = this.chartData && this.chartData.candles;
+            if (!cs || !cs.length) return null;
+            const last = cs[cs.length - 1];
+            const prev = cs.length > 1 ? cs[cs.length - 2] : last;
+            const chg = +prev.close ? ((last.close - prev.close) / prev.close) * 100 : 0;
+            return {
+                o: this.fmtRate(last.open), h: this.fmtRate(last.high),
+                l: this.fmtRate(last.low), c: this.fmtRate(last.close),
+                chg, vol: Math.round(+last.volume || 0).toLocaleString('en-US'),
+            };
+        },
+        get openEnriched() { return this.openTrades.map((t, i) => this._enrich(t, i, true)); },
+        get closedEnriched() { return this.closedTrades.map((t, i) => this._enrich(t, i, false)); },
+        get filteredClosed() {
+            const f = this.closedFilter.trim().toUpperCase();
+            if (!f) return this.closedEnriched;
+            return this.closedEnriched.filter(t => (t.pair || '').toUpperCase().includes(f));
+        },
+        get openUnrealized() { return this.openEnriched.reduce((s, t) => s + t.__pnl, 0); },
+        get metrics() {
+            const ts = this.closedEnriched;
+            const n = ts.length;
+            if (n === 0) {
+                return { winRate:0,totalTrades:0,wins:0,losses:0,totalPnl:0,roi:0,
+                         sharpe:0,profitFactor:0,expectancyR:0,rr:0,cagr:0,
+                         maxDrawdownPct:0,maxDrawdownAbs:0,
+                         startingCapital:this.startingCapital,avgDurationMin:0,
+                         avgProfit:0,avgProfitPct:0,longs:0,shorts:0,sortino:null,sqn:null, };
+            }
+            // Only count trades with recorded P&L for rate/ratio metrics
+            // (null profit = cancelled/unfilled orders that never settled)
+            const scored = ts.filter(t => t.__hasPnl);
+            const ns = scored.length || 1;
+            const wins = scored.filter(t => t.__pnl > 0);
+            const losses = scored.filter(t => t.__pnl < 0);
+            const winRate = (wins.length / ns) * 100;
+            const totalPnl = ts.reduce((s, t) => s + t.__pnl, 0);
+            const grossWin = wins.reduce((s, t) => s + t.__pnl, 0);
+            const grossLoss = Math.abs(losses.reduce((s, t) => s + t.__pnl, 0));
+            const profitFactor = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? Infinity : 0);
+            const avgWin = wins.length ? grossWin / wins.length : 0;
+            const avgLoss = losses.length ? grossLoss / losses.length : 0;
+            const rr = avgLoss > 0 ? avgWin / avgLoss : 0;
+            const winRateFrac = wins.length / ns;
+            const expectancyR = winRateFrac * rr - (1 - winRateFrac);
+            const roi = (totalPnl / this.startingCapital) * 100;
+            const sharpe = this._sharpe(this._dailyReturns(ts));
+            const eq = this._equity(ts, this.startingCapital);
+            const ddRes = this._maxDrawdown(eq.values);
+            const dates = ts.map(t => new Date(t.close_date || t.open_date)).filter(d => !isNaN(d));
+            let cagr = 0;
+            if (dates.length >= 2) {
+                const days = (Math.max(...dates) - Math.min(...dates)) / 86400000;
+                const years = days / 365.25;
+                if (years > 0 && this.startingCapital > 0) {
+                    const finalEq = this.startingCapital + totalPnl;
+                    if (finalEq > 0) cagr = Math.min((Math.pow(finalEq / this.startingCapital, 1 / years) - 1) * 100, 99999);
+                }
+            }
+            const avgDurationMin = ts.reduce((s, t) => s + t.__durationMin, 0) / n;
+            const pnls = ts.map(t => t.__pnl);
+            const avgProfit = totalPnl / n;
+            const avgProfitPct = (ts.reduce((s, t) => s + (+t.__pnlPct || 0), 0) / n) * 100;
+            const shorts = ts.filter(t => t.is_short).length;
+            const longs = n - shorts;
+            const sortino = this._sortino(this._dailyReturns(ts));
+            const sqn = this._sqn(pnls);
+            return {
+                winRate, totalTrades: n, wins: wins.length, losses: losses.length,
+                totalPnl, roi, sharpe, profitFactor, expectancyR, rr, cagr,
+                maxDrawdownPct: ddRes.pct, maxDrawdownAbs: ddRes.abs,
+                startingCapital: this.startingCapital, avgDurationMin,
+                avgProfit, avgProfitPct, longs, shorts, sortino, sqn,
+            };
+        },
+        get monthly() {
+            return this._groupByPeriod(this.closedEnriched, t => {
+                const d = new Date(t.close_date || t.open_date);
+                if (isNaN(d)) return null;
+                return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+            });
+        },
+        get daily() {
+            return this._groupByPeriod(this.closedEnriched, t => {
+                const d = new Date(t.close_date || t.open_date);
+                if (isNaN(d)) return null;
+                return d.toISOString().slice(0, 10);
+            });
+        },
+        get pairs() {
+            const map = {};
+            this.closedEnriched.forEach(t => {
+                const p = t.pair || '?';
+                if (!map[p]) map[p] = { pair: p, trades: 0, wins: 0, pnl: 0, gw: 0, gl: 0,
+                                        pnls: [], ordered: [] };
+                const o = map[p];
+                o.trades++; o.pnl += t.__pnl; o.pnls.push(t.__pnl);
+                if (t.__pnl > 0) { o.wins++; o.gw += t.__pnl; }
+                else if (t.__pnl < 0) { o.gl += Math.abs(t.__pnl); }
+                o.ordered.push({ d: new Date(t.close_date || t.open_date), p: t.__pnl });
+            });
+            return Object.values(map).map(o => {
+                const m = o.pnls.reduce((s, v) => s + v, 0) / o.pnls.length;
+                const v = o.pnls.length > 1
+                    ? o.pnls.reduce((s, x) => s + (x - m) ** 2, 0) / (o.pnls.length - 1) : 0;
+                const sd = Math.sqrt(v);
+                // 365, not the traditional-market 252 trading-day count: crypto
+                // trades every calendar day including weekends.
+                // A Sharpe ratio needs a standard deviation, which needs >= 2
+                // observations. With a single trade it is undefined - returning 0
+                // rendered as "0.00", i.e. indistinguishable from a real zero.
+                const sharpe = o.pnls.length < 2 ? null : (sd > 0 ? (m / sd) * Math.sqrt(365) : 0);
+                o.ordered.sort((a, b) => a.d - b.d);
+                let eq = this.startingCapital, peak = eq, maxDd = 0;
+                o.ordered.forEach(({ p }) => {
+                    eq += p; if (eq > peak) peak = eq;
+                    const dd = peak !== 0 ? ((peak - eq) / peak) * 100 : 0;
+                    if (dd > maxDd) maxDd = dd;
+                });
+                return {
+                    pair: o.pair, trades: o.trades, pnl: o.pnl, sharpe, maxDd,
+                    pf: o.gl > 0 ? o.gw / o.gl : (o.gw > 0 ? Infinity : 0),
+                };
+            }).sort((a, b) => b.pnl - a.pnl);
+        },
+        get pairsShown() { return this.pairsLimit > 0 ? this.pairsLimit : this.pairs.length; },
+        get bestPairs() { return this.pairs.slice(0, this.pairsShown); },
+        get worstPairs() { return this.pairs.slice().reverse().slice(0, this.pairsShown); },
+        get chartPairs() {
+            const set = new Set();
+            this.openTrades.forEach(t => t.pair && set.add(t.pair));
+            (this.strategyInfo && this.strategyInfo.pairs || []).forEach(p => set.add(p));
+            this.closedTrades.slice(-50).forEach(t => t.pair && set.add(t.pair));
+            return Array.from(set).sort();
+        },
+
+        async init() {
+            if (!this.token) { window.location.href = '/login'; return; }
+            await this.refreshDashboard();
+            await Promise.all([
+                this.loadStrategyInfo(),
+                this.loadMeta(),
+            ]);
+            this._startTimer();   // auto-refresh is always on
+            // First paint: closedTrades was filled by the await above, before the
+            // watcher below existed, so nothing would draw until the 10s poll.
+            this.$nextTick(() => this.renderCharts());
+            this.$watch('closedTrades', () => this.$nextTick(() => this.renderCharts()));
+            this.$watch('chartTab', () => this.$nextTick(() => this._resizeChart()));
+        },
+
+        fmt(v) { return (v >= 0 ? '+' : '') + (+v).toFixed(2); },
+        // Prices above 1 get 2 decimals - the extra two were noise on things
+        // like 126.5100. Sub-1 pairs still need real precision (0.086475 would
+        // round to 0.09), so those keep 5 significant figures.
+        fmtRate(v) { if (v == null || v === '') return '-'; const n = +v; return n > 1 ? n.toFixed(2) : n.toPrecision(5); },
+        fmtCpu(v) {
+            // null = just (re)started, one poll away from a real reading
+            // (see web_portal.py's _proc_stats - cpu_percent needs a delta
+            // between two samples, so the first call after a bot starts is
+            // always null rather than a misleading 0%).
+            return v == null ? '…' : v.toFixed(1) + '%';
+        },
+        fmtMem(v) {
+            if (v == null) return '…';
+            return v >= 1024 ? (v / 1024).toFixed(2) + ' GB' : v.toFixed(0) + ' MB';
+        },
+        formatDate(d) {
+            if (!d) return '-';
+            const dt = new Date(d);
+            if (isNaN(dt)) return d;
+            // Timestamps arrive naive ("2026-08-11T23:26:00"), so they are parsed
+            // as local. toISOString() would then re-read them as UTC and shift
+            // every displayed time by the local offset - format with the same
+            // local fields instead so a naive value round-trips unchanged.
+            const p = n => String(n).padStart(2, '0');
+            return dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate())
+                 + ' ' + p(dt.getHours()) + ':' + p(dt.getMinutes());
+        },
+        formatMinutes(m) {
+            if (!m || !isFinite(m)) return '-';
+            const h = Math.floor(m / 60); const mm = Math.round(m % 60);
+            return h > 0 ? `${h}h ${mm}m` : `${mm}m`;
+        },
+        qualityStyle(q) {
+            const pct = Math.max(0, Math.min(100, q));
+            const color = pct >= 70 ? '#7ee2a8' : pct >= 40 ? '#8b7cf6' : '#f4879b';
+            return `width:${pct}%; background:${color};`;
+        },
+        async authedFetch(url, opts = {}) {
+            const r = await fetch(url, {
+                ...opts,
+                headers: { Authorization: 'Bearer ' + this.token, ...(opts.headers || {}) }
+            });
+            if (r.status === 401) {
+                localStorage.removeItem('VulcanTrader_token');
+                window.location.href = '/login';
+                throw new Error('Unauthorized');
+            }
+            if (!r.ok) {
+                // FastAPI puts the reason in `detail` - a bare "HTTP 503" hides
+                // the actual cause (usually: no bot is running, so there is no
+                // DataProvider to read candles from).
+                let detail = '';
+                try { detail = ((await r.json()) || {}).detail || ''; } catch (_) { /* not JSON */ }
+                throw new Error(detail ? `${detail} (HTTP ${r.status})` : `HTTP ${r.status}`);
+            }
+            return r.json();
+        },
+        logout() {
+            this._stopTimer();
+            localStorage.removeItem('VulcanTrader_token');
+            window.location.href = '/login';
+        },
+        async loadMeta() {
+            try {
+                const [cfgs, strats] = await Promise.all([
+                    this.authedFetch('/api/configs' + (this.showNonBots ? '?all=true' : '')).catch(() => ({ configs: [] })),
+                    this.authedFetch('/api/strategies').catch(() => ({ strategies: [] })),
+                ]);
+                this.configs = cfgs.configs || [];
+                this.strategies = strats.strategies || [];
+            } catch (e) {}
+        },
+
+        // === Config manager (each config file ~= one bot) ===
+        async setConfigField(cfg, field, value) {
+            this.configBusy = cfg.name;
+            try {
+                const raw = await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/raw');
+                const parsed = JSON.parse(raw.content);
+                parsed[field] = value;
+                await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/raw', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: JSON.stringify(parsed, null, 4) }),
+                });
+                await this.loadMeta();
+            } catch (e) { this.error = 'Save failed: ' + e.message; }
+            finally { this.configBusy = ''; }
+        },
+        async openNewConfig() {
+            this.newConfig = { open: true, name: '', source: '', examples: [], saving: false, error: '' };
+            try {
+                const r = await this.authedFetch('/api/configs/examples');
+                this.newConfig.examples = r.examples || [];
+            } catch (e) { /* examples are a nice-to-have - blank/duplicate still work without them */ }
+        },
+        closeNewConfig() { this.newConfig.open = false; },
+        async createConfig() {
+            const name = (this.newConfig.name || '').trim();
+            if (!name) { this.newConfig.error = 'Name is required.'; return; }
+            this.newConfig.saving = true;
+            this.newConfig.error = '';
+            try {
+                await this.authedFetch('/api/configs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, source: this.newConfig.source || null }),
+                });
+                await this.loadMeta();
+                this.newConfig.open = false;
+            } catch (e) { this.newConfig.error = e.message; }
+            finally { this.newConfig.saving = false; }
+        },
+        async openConfigEditor(cfg) {
+            this.configEditor = { open: true, name: cfg.name, content: '', saving: false, error: '' };
+            try {
+                const r = await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/raw');
+                this.configEditor.content = r.content;
+            } catch (e) { this.configEditor.error = 'Load failed: ' + e.message; }
+        },
+        closeConfigEditor() { this.configEditor.open = false; },
+        async saveConfigEditor() {
+            this.configEditor.saving = true;
+            this.configEditor.error = '';
+            try {
+                JSON.parse(this.configEditor.content); // validate before sending
+                await this.authedFetch('/api/configs/' + encodeURIComponent(this.configEditor.name) + '/raw', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: this.configEditor.content }),
+                });
+                await this.loadMeta();
+                this.configEditor.open = false;
+            } catch (e) { this.configEditor.error = e.message; }
+            finally { this.configEditor.saving = false; }
+        },
+        async duplicateConfig(cfg) {
+            const newName = prompt('Duplicate "' + cfg.name + '" as:', cfg.name + '_copy');
+            if (!newName || newName === cfg.name) return;
+            this.configBusy = cfg.name;
+            try {
+                await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/duplicate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ new_name: newName }),
+                });
+                await this.loadMeta();
+            } catch (e) { this.error = 'Duplicate failed: ' + e.message; }
+            finally { this.configBusy = ''; }
+        },
+        async renameConfig(cfg) {
+            const newName = prompt('Rename "' + cfg.name + '" to:', cfg.name);
+            if (!newName || newName === cfg.name) return;
+            this.configBusy = cfg.name;
+            try {
+                await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/rename', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ new_name: newName }),
+                });
+                await this.loadMeta();
+            } catch (e) { this.error = 'Rename failed: ' + e.message; }
+            finally { this.configBusy = ''; }
+        },
+        async deleteConfig(cfg) {
+            if (!confirm('Delete config "' + cfg.name + '"? This cannot be undone.')) return;
+            this.configBusy = cfg.name;
+            try {
+                await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name), { method: 'DELETE' });
+                await this.loadMeta();
+            } catch (e) { this.error = 'Delete failed: ' + e.message; }
+            finally { this.configBusy = ''; }
+        },
+        // A single fixed-delay refresh isn't reliable here - starting a bot
+        // means a whole new process loading its config/exchange/strategy
+        // (strategy load alone has taken 10+s in this app's own logs) before
+        // it acquires its persistence lock and _list_configs() sees it as
+        // running; stopping means waiting for its current process() cycle to
+        // finish, then cleanup(), before the lock is released. Either can
+        // easily outlast one setTimeout, leaving the Play/Stop button
+        // showing the stale state until some unrelated action happened to
+        // trigger another loadMeta(). Poll instead, until the state actually
+        // flips (or a generous timeout gives up) - configBusy staying set
+        // for that whole window is correct, not a bug: the action really is
+        // still in progress.
+        async _pollConfigUntil(cfgName, expectedRunning, maxWaitMs) {
+            const deadline = Date.now() + maxWaitMs;
+            while (Date.now() < deadline) {
+                await new Promise(r => setTimeout(r, 2000));
+                await this.loadMeta();
+                const cfg = this.configs.find(c => c.name === cfgName);
+                if (cfg && !!cfg.running === expectedRunning) return;
+            }
+        },
+        async startConfigBot(cfg) {
+            this.configBusy = cfg.name;
+            try {
+                await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/start', { method: 'POST' });
+                await this.loadMeta();
+                await this._pollConfigUntil(cfg.name, true, 45000);
+            } catch (e) { this.error = 'Start failed: ' + e.message; }
+            finally { this.configBusy = ''; }
+        },
+        async stopConfigBot(cfg) {
+            if (!confirm('Stop the bot for "' + cfg.name + '"? It exits gracefully once its current cycle finishes.')) return;
+            this.configBusy = cfg.name;
+            try {
+                await this.authedFetch('/api/configs/' + encodeURIComponent(cfg.name) + '/stop', { method: 'POST' });
+                await this.loadMeta();
+                await this._pollConfigUntil(cfg.name, false, 30000);
+            } catch (e) { this.error = 'Stop failed: ' + e.message; }
+            finally { this.configBusy = ''; }
+        },
+        _startTimer() {
+            this._stopTimer();
+            this._timerBusy = false;
+            this._timer = setInterval(async () => {
+                if (this._timerBusy) return;
+                this._timerBusy = true;
+                try {
+                    await this.refreshDashboard(true);
+                    // Also keeps the Configs table's CPU/RAM columns (and
+                    // running/crashed state) live - loadMeta() has its own
+                    // internal try/catch, so a failure here can't break this
+                    // tick's dashboard refresh.
+                    await this.loadMeta();
+                }
+                finally { this._timerBusy = false; }
+            }, 10000);
+        },
+        _stopTimer() { if (this._timer) { clearInterval(this._timer); this._timer = null; } },
+        formatUptime(s) {
+            s = Math.max(0, Math.floor(+s || 0));
+            const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+            if (d > 0) return `${d}d ${h}h ${m}m`;
+            if (h > 0) return `${h}h ${m}m`;
+            return `${m}m`;
+        },
+        async viewConfigDashboard(cfg) {
+            if (!cfg.running) return;
+            // Clicking the already-selected bot clears the filter. This is now
+            // the ONLY way back to the combined view - the "(back)" link that
+            // used to do it has been removed.
+            this.viewingBot = (this.viewingBot === cfg.account_name) ? null : cfg.account_name;
+            await this.refreshDashboard();
+            // strategy/plot_config and candles both come from the viewed bot's config
+            await this.loadStrategyInfo();
+            if (this.chartPair) await this.loadChart();
+        },
+        async refreshDashboard(silent) {
+            if (!silent) this.loading = true;
+            this.error = null;
+            // Captured up front: if the user switches bots (or the auto-
+            // refresh timer overlaps a manual click) while this fetch is in
+            // flight, a slower response for the PREVIOUS bot can otherwise
+            // land after a newer one and overwrite it with the wrong data.
+            const requestedBot = this.viewingBot;
+            try {
+                const url = requestedBot
+                    ? '/api/dashboard?bot=' + encodeURIComponent(requestedBot)
+                    : '/api/dashboard';
+                const d = await this.authedFetch(url);
+                if (this.viewingBot !== requestedBot) return; // stale response - discard
+                if (d.status) this.status = d.status;
+                this.openTrades = d.open_trades || [];
+                this.closedTrades = d.closed_trades || [];
+                this.logs = (d.messages || []).slice().reverse();
+                this.consoleLogs = (d.logs || []).slice().reverse();
+                this.lastUpdated = new Date().toLocaleTimeString('en-GB', { hour12: false });
+                if (this.status && this.status.starting_capital) {
+                    this.startingCapital = +this.status.starting_capital;
+                }
+            } catch (e) {
+                if (this.viewingBot === requestedBot) this.error = e.message;
+            } finally {
+                if (this.viewingBot === requestedBot) this.loading = false;
+            }
+        },
+        async refreshAll(silent) { return this.refreshDashboard(silent); },
+        async loadLogs() { return this.refreshDashboard(true); },
+        async loadConsoleLogs() { return this.refreshDashboard(true); },
+        _enrich(t, idx, isOpen) {
+            const pnl = +(t.profit_abs ?? t.close_profit_abs ?? 0);
+            const pnlPct = +(t.profit_ratio ?? t.close_profit ?? 0);
+            const stake = +t.stake_amount || 0;
+            const open = t.open_date ? new Date(t.open_date) : null;
+            const closeDate = isOpen ? new Date() : (t.close_date ? new Date(t.close_date) : null);
+            const durationMin = open && closeDate ? (closeDate - open) / 60000 : 0;
+            const stopLoss = Math.abs(+t.initial_stop_loss_abs
+                ? (+t.open_rate - +t.initial_stop_loss_abs) * (+t.amount || 0) : 0)
+                || (stake * 0.02);
+            const r = stopLoss > 0 ? pnl / stopLoss : 0;
+            const rr = Math.abs(pnlPct) / 0.02;
+            const pf = pnl > 0 ? Infinity : (pnl < 0 ? 0 : 1);
+            const sharpe = pnlPct === 0 ? 0 : Math.max(-10, Math.min(10, pnlPct * 10));
+            const expectancyR = r;
+            const snr = Math.abs(pnlPct) / 0.01;
+            const minR = +t.min_rate || 0, maxR = +t.max_rate || 0;
+            // exitQ has nothing to score yet on an open trade (no exit has
+            // happened) - null rather than a fake 50 default, so the
+            // template can render '-' instead of a meaningless quality bar.
+            let entryQ = 50, exitQ = isOpen ? null : 50;
+            if (minR && maxR && maxR > minR && +t.open_rate) {
+                const open_r = +t.open_rate;
+                if (t.is_short) {
+                    entryQ = Math.max(0, Math.min(100, ((open_r - minR) / (maxR - minR)) * 100));
+                } else {
+                    entryQ = Math.max(0, Math.min(100, ((maxR - open_r) / (maxR - minR)) * 100));
+                }
+            }
+            if (!isOpen && minR && maxR && maxR > minR && +t.close_rate) {
+                const close_r = +t.close_rate;
+                if (t.is_short) {
+                    exitQ = Math.max(0, Math.min(100, ((maxR - close_r) / (maxR - minR)) * 100));
+                } else {
+                    exitQ = Math.max(0, Math.min(100, ((close_r - minR) / (maxR - minR)) * 100));
+                }
+            }
+            const hasPnl = (t.profit_abs ?? t.close_profit_abs) != null;
+            return Object.assign({}, t, {
+                __idx: idx, __pnl: pnl, __pnlPct: pnlPct, __durationMin: durationMin,
+                __r: r, __rr: rr, __pf: pf, __sharpe: sharpe, __expectancyR: expectancyR,
+                __snr: snr, __entryQ: entryQ, __exitQ: exitQ, __hasPnl: hasPnl,
+            });
+        },
+        _equity(trades, start) {
+            const ordered = trades.slice().sort((a, b) =>
+                new Date(a.close_date || a.open_date) - new Date(b.close_date || b.open_date));
+            const xs = []; const ys = []; let eq = start;
+            ordered.forEach(t => { eq += t.__pnl; xs.push(new Date(t.close_date || t.open_date)); ys.push(eq); });
+            return { dates: xs, values: ys };
+        },
+        _maxDrawdown(values) {
+            let peak = values[0] || 0, maxAbs = 0, maxPct = 0;
+            values.forEach(v => {
+                if (v > peak) peak = v;
+                const dd = peak - v;
+                if (dd > maxAbs) maxAbs = dd;
+                const pct = peak !== 0 ? (dd / peak) * 100 : 0;
+                if (pct > maxPct) maxPct = pct;
+            });
+            return { abs: maxAbs, pct: maxPct };
+        },
+        _dailyReturns(trades) {
+            const map = {};
+            trades.forEach(t => {
+                const d = new Date(t.close_date || t.open_date);
+                if (isNaN(d)) return;
+                const key = d.toISOString().slice(0, 10);
+                map[key] = (map[key] || 0) + t.__pnl;
+            });
+            return Object.entries(map).sort(([a], [b]) => a.localeCompare(b))
+                .map(([, v]) => v / this.startingCapital);
+        },
+        _sortino(returns) {
+            if (returns.length < 2) return null;
+            const m = returns.reduce((s, v) => s + v, 0) / returns.length;
+            // Downside deviation: only returns below zero count as risk, which is
+            // the whole point of Sortino vs Sharpe. Divided by the FULL sample
+            // count (not just the losing days) - the standard definition.
+            const dn = returns.filter(v => v < 0);
+            if (!dn.length) return m > 0 ? Infinity : 0;
+            const dd = Math.sqrt(dn.reduce((s, v) => s + v * v, 0) / returns.length);
+            return dd > 0 ? (m / dd) * Math.sqrt(365) : null;
+        },
+        _sqn(pnls) {
+            // Van Tharp's System Quality Number: sqrt(N) * mean / stdev of the
+            // per-trade results. Needs >= 2 trades for a standard deviation.
+            if (pnls.length < 2) return null;
+            const m = pnls.reduce((s, v) => s + v, 0) / pnls.length;
+            const sd = Math.sqrt(pnls.reduce((s, v) => s + (v - m) ** 2, 0) / (pnls.length - 1));
+            return sd > 0 ? (Math.sqrt(pnls.length) * m / sd) : null;
+        },
+        _sharpe(returns) {
+            if (returns.length < 2) return 0;
+            const m = returns.reduce((s, v) => s + v, 0) / returns.length;
+            const v = returns.reduce((s, x) => s + (x - m) ** 2, 0) / (returns.length - 1);
+            const sd = Math.sqrt(v);
+            // 365, not the traditional-market 252 trading-day count: crypto trades
+            // every calendar day including weekends (matches data/metrics.py's
+            // _calculate_annualized_ratio, the canonical Python-side Sharpe helper).
+            return sd > 0 ? (m / sd) * Math.sqrt(365) : 0;
+        },
+        _groupByPeriod(trades, keyFn) {
+            const map = {};
+            trades.forEach(t => {
+                const k = keyFn(t);
+                if (!k) return;
+                if (!map[k]) map[k] = { label: k, trades: 0, wins: 0, pnl: 0, gw: 0, gl: 0 };
+                const o = map[k];
+                o.trades++; o.pnl += t.__pnl;
+                if (t.__pnl > 0) { o.wins++; o.gw += t.__pnl; }
+                else if (t.__pnl < 0) { o.gl += Math.abs(t.__pnl); }
+            });
+            return Object.values(map).map(o => ({
+                label: o.label, trades: o.trades, pnl: o.pnl,
+                winRate: (o.wins / o.trades) * 100,
+                roi: (o.pnl / this.startingCapital) * 100,
+                pf: o.gl > 0 ? o.gw / o.gl : (o.gw > 0 ? Infinity : 0),
+            })).sort((a, b) => a.label.localeCompare(b.label));
+        },
+        _layout(extra) {
+            return Object.assign({
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#9891a8', family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", size: 11 },
+                margin: { t: 30, r: 30, b: 50, l: 60 },
+                xaxis: { gridcolor: 'rgba(255,255,255,0.05)' },
+                yaxis: { gridcolor: 'rgba(255,255,255,0.05)' },
+                showlegend: false,
+            }, extra || {});
+        },
+        _resizeChart() {
+            // a chart drawn while its tab was hidden lays out at zero width -
+            // Plotly only picks up the real container size once it is visible
+            const ids = {
+                equity: 'equityChart', drawdown: 'drawdownChart', hourlyPnl: 'hourlyPnlChart',
+                hourlyPf: 'hourlyPfChart', hourlyDd: 'hourlyDdChart',
+            };
+            const el = document.getElementById(ids[this.chartTab]);
+            if (el && el.data) Plotly.Plots.resize(el);
+            // The pair chart suffers the same zero-size problem but lives
+            // outside the tab set, so it was never being resized here.
+            const pc = document.getElementById('pairChart');
+            if (pc && pc.data) Plotly.Plots.resize(pc);
+        },
+        _observePairChart() {
+            // Guards the "sometimes" case: the chart is drawn while its
+            // container is display:none (x-show="chartPair"), lays out at
+            // 0x0, and stays collapsed because nothing re-measures it. A
+            // ResizeObserver catches every way it can become visible again -
+            // pair selected, sidebar/panel reflow, window resize, tab switch -
+            // without polling.
+            if (this._pairChartObserver) return;
+            const el = document.getElementById('pairChart');
+            if (!el || typeof ResizeObserver === 'undefined') return;
+            let lastW = 0, lastH = 0;
+            this._pairChartObserver = new ResizeObserver(entries => {
+                for (const e of entries) {
+                    const w = Math.round(e.contentRect.width);
+                    const h = Math.round(e.contentRect.height);
+                    // Only act on a real size change. Resizing from inside a
+                    // ResizeObserver can otherwise re-trigger the observer and
+                    // spin ("ResizeObserver loop completed with undelivered
+                    // notifications").
+                    if (w === lastW && h === lastH) continue;
+                    lastW = w; lastH = h;
+                    if (w > 0 && h > 0 && el.data) Plotly.Plots.resize(el);
+                }
+            });
+            this._pairChartObserver.observe(el);
+        },
+        renderCharts() {
+            if (this.closedEnriched.length === 0) return;
+            const ts = this.closedEnriched;
+            const eq = this._equity(ts, this.startingCapital);
+            const cfg = { responsive: true, displaylogo: false };
+
+            Plotly.react('equityChart', [{
+                x: eq.dates, y: eq.values, type: 'scatter', mode: 'lines',
+                line: { color: '#7ee2a8', width: 2 },
+                fill: 'tozeroy', fillcolor: 'rgba(126,226,168,0.1)',
+            }], this._layout({ yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'Equity' } }), cfg);
+
+            let peak = eq.values[0] || 0;
+            const ddVals = eq.values.map(v => {
+                if (v > peak) peak = v;
+                return peak !== 0 ? ((v - peak) / peak) * 100 : 0;
+            });
+            Plotly.react('drawdownChart', [{
+                x: eq.dates, y: ddVals, type: 'scatter', mode: 'lines',
+                line: { color: '#f4879b', width: 2 },
+                fill: 'tozeroy', fillcolor: 'rgba(244,135,155,0.15)',
+            }], this._layout({ yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'Drawdown %' } }), cfg);
+
+            const hourly = Array(24).fill(null).map(() => ({ pnl: 0, gw: 0, gl: 0, dd: 0, peak: 0, eq: 0 }));
+            ts.forEach(t => {
+                const d = new Date(t.close_date || t.open_date);
+                if (isNaN(d)) return;
+                const h = d.getUTCHours();
+                hourly[h].pnl += t.__pnl;
+                if (t.__pnl > 0) hourly[h].gw += t.__pnl;
+                else if (t.__pnl < 0) hourly[h].gl += Math.abs(t.__pnl);
+                hourly[h].eq += t.__pnl;
+                if (hourly[h].eq > hourly[h].peak) hourly[h].peak = hourly[h].eq;
+                const dd = hourly[h].peak - hourly[h].eq;
+                if (dd > hourly[h].dd) hourly[h].dd = dd;
+            });
+            const hours = Array.from({ length: 24 }, (_, i) => i + ':00');
+
+            Plotly.react('hourlyPnlChart', [{
+                x: hours, y: hourly.map(h => h.pnl), type: 'bar',
+                marker: { color: hourly.map(h => h.pnl >= 0 ? '#7ee2a8' : '#f4879b') },
+            }], this._layout({ yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'PnL' } }), cfg);
+
+            Plotly.react('hourlyPfChart', [{
+                x: hours,
+                y: hourly.map(h => h.gl > 0 ? h.gw / h.gl : (h.gw > 0 ? 5 : 0)),
+                type: 'bar',
+                marker: { color: hourly.map(h => (h.gl > 0 ? h.gw / h.gl : 5) >= 1 ? '#7ee2a8' : '#f4879b') },
+            }], this._layout({
+                yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'Profit Factor' },
+                shapes: [{ type: 'line', x0: -0.5, x1: 23.5, y0: 1, y1: 1,
+                           line: { color: 'rgba(255,255,255,0.3)', dash: 'dash', width: 1 } }],
+            }), cfg);
+
+            Plotly.react('hourlyDdChart', [{
+                x: hours, y: hourly.map(h => -h.dd), type: 'bar',
+                marker: { color: '#f4879b' },
+            }], this._layout({ yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'Max DD' } }), cfg);
+
+            this.$nextTick(() => this._resizeChart());
+        },
+        async loadStrategyInfo() {
+            const q = this.viewingBot ? '?bot=' + encodeURIComponent(this.viewingBot) : '';
+            try { this.strategyInfo = await this.authedFetch('/api/strategy/info' + q); }
+            catch (_) { /* chart just loses its indicator overlays */ }
+        },
+        async loadChart() {
+            if (!this.chartPair) {
+                this.chartData = null;
+                this.chartTrades = [];
+                return;
+            }
+            this.chartLoading = true;
+            this.chartError = null;
+            try {
+                const tf = (this.strategyInfo && this.strategyInfo.timeframe) || '';
+                // Bots started from the Bots tab run as their own process, so the
+                // portal needs the account name to find that bot's config/data.
+                const botQ = this.viewingBot ? '&bot=' + encodeURIComponent(this.viewingBot) : '';
+                const url = `/api/pair/candles?pair=${encodeURIComponent(this.chartPair)}`
+                    + `&limit=${this.chartLimit}` + (tf ? `&timeframe=${encodeURIComponent(tf)}` : '')
+                    + botQ;
+                const [candles, trades] = await Promise.all([
+                    this.authedFetch(url),
+                    this.authedFetch('/api/pair/trades?pair=' + encodeURIComponent(this.chartPair))
+                        .catch(() => ({ trades: [] })),
+                ]);
+                this.chartData = candles;
+                this.chartIndicators = candles.indicators || [];
+                // /api/pair/trades only sees an in-process bot; for a subprocess bot
+                // the dashboard payload already holds this account's trades.
+                this.chartTrades = (trades.trades && trades.trades.length)
+                    ? trades.trades
+                    : this.allTrades.filter(t => t.pair === this.chartPair);
+                this.$nextTick(() => this.renderPairChart());
+            } catch (e) {
+                this.chartError = e.message;
+            } finally {
+                this.chartLoading = false;
+            }
+        },
+        isSelected(t) {
+            const s = this.selectedTrade;
+            return !!s && s.__idx === t.__idx && s.pair === t.pair && !!s.close_date === !!t.close_date;
+        },
+        selectTrade(t) {
+            this.selectedTrade = t;
+            if (t.pair && t.pair !== this.chartPair) {
+                this.chartPair = t.pair;
+                this.loadChart();      // renderPairChart() frames the trade when it lands
+            } else {
+                this.$nextTick(() => { this.renderPairChart(); });
+            }
+        },
+        clearSelectedTrade() {
+            this.selectedTrade = null;
+            this.$nextTick(() => { this.renderPairChart(); this.resetChartZoom(); });
+        },
+        // Everything handed to Plotly is a naive LOCAL-time string. The API
+        // serves candles in UTC ("2026-08-26T23:06:36Z"); plotting those
+        // directly labelled the axis in UTC, which is not where the user is.
+        // Local getters below do the conversion, and _toPlot() is the single
+        // door every timestamp goes through on its way to the chart.
+        _plotTime(ms) {
+            const d = new Date(ms), p = n => String(n).padStart(2, '0');
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+                 + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+        },
+        _toPlot(dateLike) {
+            const ms = this._utcMs(dateLike);
+            return isNaN(ms) ? dateLike : this._plotTime(ms);
+        },
+        _tfMinutes() {
+            const tf = (this.strategyInfo && this.strategyInfo.timeframe) || '5m';
+            const m = /^(\d+)\s*([mhdwM])$/.exec(String(tf).trim());
+            if (!m) return 5;
+            return (+m[1]) * ({ m: 1, h: 60, d: 1440, w: 10080, M: 43200 }[m[2]] || 1);
+        },
+        // Load enough candles to reach the oldest trade on this pair. Trades
+        // are routinely weeks behind the last candle (one AAVE trade sat 33
+        // days back), which no entry in the bar-count dropdown would cover, so
+        // the count is derived from the actual gap rather than guessed.
+        fitChartToTrades() {
+            const cs = this.chartData && this.chartData.candles;
+            if (!cs || !cs.length || !this.chartTrades.length) return;
+            const newest = this._utcMs(cs[cs.length - 1].date);
+            let oldest = newest;
+            for (const t of this.chartTrades) {
+                for (const d of [t.open_date, t.close_date]) {
+                    const ms = d ? this._utcMs(d) : NaN;
+                    if (!isNaN(ms)) oldest = Math.min(oldest, ms);
+                }
+            }
+            const perBarMs = this._tfMinutes() * 60000;
+            const needed = Math.ceil((newest - oldest) / perBarMs) + 25;   // pad so it isn't flush to the edge
+            const want = Math.min(Math.max(needed, 200), 20000);
+            if (want <= this.chartLimit) return;   // already covered; nothing to do
+            this.chartLimit = want;
+            this.loadChart();
+        },
+        // ---- Pair chart: TradingView lightweight-charts (same as backtester) ----
+        _lwSec(dateLike) {
+            // candles arrive as UTC ISO strings; lightweight-charts wants epoch seconds
+            const ms = this._utcMs(dateLike);
+            return isNaN(ms) ? null : Math.floor(ms / 1000);
+        },
+        _destroyPairChart() {
+            if (this.__lwResizeObs) {
+                try { this.__lwResizeObs.disconnect(); } catch (e) {}
+                this.__lwResizeObs = null;
+            }
+            if (this.__lwChart) {
+                try { this.__lwChart.remove(); } catch (e) {}
+                this.__lwChart = null;
+                this.__lwCandles = null;
+                this.__lwVolume = null;
+                this.__lwLines = [];
+                this.__lwEntryLine = null;
+            }
+        },
+        _chartEl() { return this.__lwChart || null; },
+        applyTradeZoom() {
+            const chart = this.__lwChart;
+            if (!chart) return;
+            const t = this.selectedTrade;
+            if (!t || !this.zoomToTrade) return this.resetChartZoom();
+            const a = this._utcMs(t.open_date);
+            const b = t.close_date ? this._utcMs(t.close_date) : Date.now();
+            if (isNaN(a) || isNaN(b)) return;
+            // a scalped trade can be shorter than one bar - keep a floor so the
+            // window never collapses to a single candle
+            const pad = Math.max((b - a) * 0.75, 45 * 60 * 1000);
+            try {
+                chart.timeScale().setVisibleRange({
+                    from: Math.floor((a - pad) / 1000),
+                    to: Math.floor((b + pad) / 1000),
+                });
+            } catch (e) { /* range outside loaded data */ }
+        },
+        resetChartZoom() {
+            if (this.__lwChart) { try { this.__lwChart.timeScale().fitContent(); } catch (e) {} }
+        },
+        _visLogical() {
+            const chart = this.__lwChart;
+            if (!chart) return null;
+            const r = chart.timeScale().getVisibleLogicalRange();
+            return (r && r.to > r.from) ? { chart, from: r.from, to: r.to } : null;
+        },
+        panChart(dir) {
+            const v = this._visLogical();
+            if (!v) return;
+            const shift = (v.to - v.from) * 0.25 * dir;
+            v.chart.timeScale().setVisibleLogicalRange({ from: v.from + shift, to: v.to + shift });
+        },
+        zoomChart(factor) {
+            const v = this._visLogical();
+            if (!v) return;
+            const mid = (v.from + v.to) / 2, half = ((v.to - v.from) * factor) / 2;
+            v.chart.timeScale().setVisibleLogicalRange({ from: mid - half, to: mid + half });
+        },
+        renderPairChart() {
+            const data = this.chartData;
+            const el = document.getElementById('pairChart');
+            if (!el) return;
+            if (!data || !data.candles || data.candles.length === 0) {
+                this._destroyPairChart();
+                return;
+            }
+            if (typeof LightweightCharts === 'undefined') {
+                this.chartError = 'lightweight-charts failed to load';
+                return;
+            }
+            this._destroyPairChart();
+
+            // autoSize can report 0 mid-layout, so size explicitly
+            const w = el.clientWidth || el.offsetWidth || 900;
+            try {
+                this.__lwChart = LightweightCharts.createChart(el, {
+                    width: w,
+                    height: 520,
+                    layout: {
+                        background: { type: 'solid', color: 'rgba(0,0,0,0)' },
+                        textColor: '#a9a3bd',
+                    },
+                    grid: {
+                        vertLines: { color: 'rgba(255,255,255,0.05)' },
+                        horzLines: { color: 'rgba(255,255,255,0.05)' },
+                    },
+                    timeScale: {
+                        timeVisible: true,
+                        secondsVisible: false,
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        rightOffset: 5,
+                    },
+                    rightPriceScale: { borderColor: 'rgba(255,255,255,0.1)' },
+                    crosshair: { mode: 1 },
+                    // wheel zooms the time axis; click+drag pans
+                    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+                    handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: false } },
+                });
+            } catch (err) {
+                this.chartError = 'Chart init failed: ' + err.message;
+                return;
+            }
+            const chart = this.__lwChart;
+            this.__lwLines = [];
+
+            this.__lwResizeObs = new ResizeObserver(entries => {
+                for (const e of entries) {
+                    try { chart.applyOptions({ width: Math.floor(e.contentRect.width) }); } catch (_) {}
+                }
+            });
+            this.__lwResizeObs.observe(el);
+
+            const candles = data.candles;
+            const ohlc = [], vol = [];
+            for (const c of candles) {
+                const t = this._lwSec(c.date);
+                if (t == null) continue;
+                ohlc.push({ time: t, open: +c.open, high: +c.high, low: +c.low, close: +c.close });
+                vol.push({
+                    time: t,
+                    value: +(c.volume || 0),
+                    color: +c.close >= +c.open ? 'rgba(126,226,168,0.3)' : 'rgba(244,135,155,0.3)',
+                });
+            }
+
+            if (this.showCandles) {
+                this.__lwCandles = chart.addCandlestickSeries({
+                    upColor: '#7ee2a8', downColor: '#f4879b',
+                    borderUpColor: '#7ee2a8', borderDownColor: '#f4879b',
+                    wickUpColor: '#7ee2a8', wickDownColor: '#f4879b',
+                });
+                try { this.__lwCandles.setData(ohlc); } catch (err) {
+                    this.chartError = 'Chart data error: ' + err.message; return;
+                }
+            }
+            if (this.showVolume) {
+                this.__lwVolume = chart.addHistogramSeries({
+                    priceFormat: { type: 'volume' }, priceScaleId: 'vol',
+                });
+                this.__lwVolume.priceScale().applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
+                try { this.__lwVolume.setData(vol); } catch (e) {}
+            }
+
+            // strategy overlays declared by plot_config.main_plot
+            const plot_config = (this.strategyInfo && this.strategyInfo.plot_config) || {};
+            const mainPlot = plot_config.main_plot || {};
+            const palette = ['#8b7cf6', '#7ee2a8', '#e3b341', '#5fd0e0', '#e879a8', '#b8e06a'];
+            let pi = 0;
+            for (const [col, opts] of Object.entries(mainPlot)) {
+                if (!candles[0] || !(col in candles[0])) continue;
+                const color = (opts && opts.color) || palette[pi++ % palette.length];
+                const series = chart.addLineSeries({ color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+                const pts = [];
+                for (const c of candles) {
+                    const t = this._lwSec(c.date), v = c[col];
+                    if (t != null && v != null && isFinite(v)) pts.push({ time: t, value: +v });
+                }
+                try { series.setData(pts); this.__lwLines.push(series); } catch (e) {}
+            }
+
+            // entry/exit markers for the trades on this pair
+            const markerHost = this.__lwCandles || this.__lwLines[0] || null;
+            if (markerHost && ohlc.length) {
+                // Trades routinely sit outside the loaded candle window. Without
+                // this guard every one of them clamps onto the first bar and the
+                // markers pile up on the left edge at prices far off the chart.
+                const tMin = ohlc[0].time, tMax = ohlc[ohlc.length - 1].time;
+                const inWindow = ts => ts != null && ts >= tMin && ts <= tMax;
+                const markers = [];
+                let skipped = 0;
+                for (const t of this.chartTrades) {
+                    if (this.showEntry) {
+                        const ets = this._lwSec(t.open_date);
+                        if (!inWindow(ets)) skipped++;
+                        else markers.push({
+                            time: ets,
+                            position: t.is_short ? 'aboveBar' : 'belowBar',
+                            color: t.is_short ? '#f4879b' : '#7ee2a8',
+                            shape: t.is_short ? 'arrowDown' : 'arrowUp',
+                            text: t.enter_tag || (t.is_short ? 'S' : 'L'),
+                            size: 1,
+                        });
+                    }
+                    if (this.showExit && t.close_date) {
+                        const xts = this._lwSec(t.close_date);
+                        const pnl = +(t.profit_abs ?? t.close_profit_abs ?? 0);
+                        const pct = +(t.profit_ratio ?? t.close_profit ?? 0) * 100;
+                        if (inWindow(xts)) markers.push({
+                            time: xts,
+                            position: t.is_short ? 'belowBar' : 'aboveBar',
+                            color: pnl >= 0 ? '#7ee2a8' : '#f4879b',
+                            shape: 'circle',
+                            text: (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%',
+                            size: 0.8,
+                        });
+                    }
+                }
+                markers.sort((a, b) => a.time - b.time);
+                try { markerHost.setMarkers(markers); } catch (e) {}
+                this.chartTradesSkipped = skipped;
+            }
+
+            // horizontal line at the selected trade's entry price
+            const sel = this.selectedTrade;
+            if (sel && sel.open_rate != null && this.__lwCandles) {
+                try {
+                    this.__lwEntryLine = this.__lwCandles.createPriceLine({
+                        price: +sel.open_rate,
+                        color: 'rgba(255,255,255,0.45)',
+                        lineWidth: 1,
+                        lineStyle: 2,           // dotted
+                        axisLabelVisible: true,
+                        title: 'entry',
+                    });
+                } catch (e) {}
+            }
+
+            chart.timeScale().fitContent();
+            if (sel && this.zoomToTrade) this.applyTradeZoom();
+        },
+        // Snap a trade timestamp onto the nearest candle at or before it.
+        // Returns null when the trade falls OUTSIDE the loaded candle window,
+        // and callers must skip those: the old code seeded `best` with
+        // candles[0].date, so every trade older than the window silently
+        // clamped to the first candle and the markers piled up on the left
+        // edge, each drawn at its own long-past price far below the visible
+        // range.
+        // Trade timestamps and candle timestamps arrive in DIFFERENT formats:
+        //   candles: "2026-08-26T23:06:36Z"  -> Date() reads it as UTC
+        //   trades : "2026-08-26 23:06:36"   -> Date() reads it as LOCAL
+        // Both are really UTC, so comparing them raw shifts every trade by the
+        // machine's offset and threw trades outside the candle window
+        // ("Trades on chart: 0, 5 outside window"). Normalise before comparing.
+        _utcMs(d) {
+            if (d == null) return NaN;
+            if (typeof d === 'string') {
+                const s = d.trim();
+                if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?(\.\d+)?$/.test(s)) {
+                    return new Date(s.replace(' ', 'T') + 'Z').getTime();
+                }
+            }
+            return new Date(d).getTime();
+        },
+        _normaliseDate(d) {
+            if (!this.chartData) return d;
+            const target = this._utcMs(d);
+            if (isNaN(target)) return d;
+            const candles = this.chartData.candles;
+            if (!candles.length) return d;
+            const firstT = this._utcMs(candles[0].date);
+            const lastT = this._utcMs(candles[candles.length - 1].date);
+            if (target < firstT) return null;          // before the window: not on this chart
+            if (target > lastT) return this._toPlot(candles[candles.length - 1].date);  // still-forming bar
+            let lo = 0, hi = candles.length - 1, best = candles[0].date;
+            while (lo <= hi) {
+                const mid = (lo + hi) >> 1;
+                const t = this._utcMs(candles[mid].date);
+                if (t === target) { best = candles[mid].date; break; }
+                if (t < target) { best = candles[mid].date; lo = mid + 1; }
+                else { hi = mid - 1; }
+            }
+            return this._toPlot(best);
+        },
+    };
+}
+</script>
+</body>
+</html>

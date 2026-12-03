@@ -1,0 +1,115 @@
+{
+    "db_url": "json:user_data/accounts/trades-Hyper.json",
+    "bot_name": "Hyper Test",
+    "is_bot": false,
+    "dry_run": true,
+    "strategy": "",
+    "auto_start": false,
+    "show_terminal": false,
+    "tmux": false,
+    "initial_state": "running",
+    "force_entry_enable": false,
+    "hyperopt_ignore_missing_space": true,
+    
+    "$schema": "https://schema.freqtrade.io/schema.json",
+    "max_open_trades": 3,
+    "stake_currency": "USDC",
+    "max_stake_amount": 20000,
+    "stake_amount": 10000,
+    "tradable_balance_ratio": 0.99,
+    "fiat_display_currency": "USD",
+    "dry_run_wallet": 100000,
+    "cancel_open_orders_on_exit": true,
+    "trading_mode": "futures",
+    "margin_mode": "isolated",
+    "liquidation_buffer": 0.05,
+    "leverage": 5,
+    "unfilledtimeout": {
+        "entry": 25,
+        "exit": 25,
+        "exit_timeout_count": 0,
+        "unit": "minutes"
+    },
+    "entry_pricing": {
+        "price_side": "other",
+        "use_order_book": false,
+        "order_book_top": 1,
+        "price_last_balance": 0.0,
+        "check_depth_of_market": {
+            "enabled": false,
+            "bids_to_ask_delta": 1
+        }
+    },
+    "exit_pricing": {
+        "price_side": "other",
+        "use_order_book": false,
+        "order_book_top": 1
+    },
+    "exchange": {
+        "name": "hyperliquid",
+        "key": "",
+        "secret": "",
+        "ccxt_async_config": {},
+        "use_public_trades": false,
+        "pair_whitelist": [
+            "BTC/USDC:USDC",
+            "ETH/USDC:USDC",
+            "SOL/USDC:USDC",
+            "XYZ-CL/USDC:USDC",
+            "HYPE/USDC:USDC",
+            "XYZ-XYZ100/USDC:USDC",
+            "XYZ-NVDA/USDC:USDC",
+            "ZEC/USDC:USDC",
+            "XRP/USDC:USDC",
+            "XYZ-EUR/USDC:USDC",
+            "SPX/USDC:USDC",
+            "SUI/USDC:USDC",
+            "XYZ-BRENTOIL/USDC:USDC",
+            "XYZ-SILVER/USDC:USDC",
+            "XYZ-JPY/USDC:USDC",
+            "ZRO/USDC:USDC",
+            "FARTCOIN/USDC:USDC",
+            "PAXG/USDC:USDC",
+            "TAO/USDC:USDC",
+            "XYZ-GOLD/USDC:USDC",
+            "PUMP/USDC:USDC",
+            "RESOLV/USDC:USDC",
+            "VIRTUAL/USDC:USDC",
+            "VVV/USDC:USDC",
+            "DOGE/USDC:USDC",
+            "BNB/USDC:USDC",
+            "XPL/USDC:USDC",
+            "WLD/USDC:USDC",
+            "XYZ-CRCL/USDC:USDC",
+            "LINK/USDC:USDC",
+            "XYZ-TSLA/USDC:USDC",
+            "ARK/USDC:USDC",
+            "LIT/USDC:USDC",
+            "XYZ-HOOD/USDC:USDC",
+            "AVAX/USDC:USDC",
+            "DOT/USDC:USDC",
+            "XYZ-NATGAS/USDC:USDC",
+            "AAVE/USDC:USDC",
+            "JUP/USDC:USDC",
+            "XMR/USDC:USDC",
+            "NEAR/USDC:USDC",
+            "KPEPE/USDC:USDC",
+            "XYZ-GOOGL/USDC:USDC",
+            "GRASS/USDC:USDC",
+            "MORPHO/USDC:USDC"
+        ],
+        "pair_blacklist": [],
+        "ccxt_config": {
+            "enableRateLimit": true,
+            "rateLimit": 50
+        }
+    },
+    "pairlists": [
+        {
+            "method": "StaticPairList"
+        }
+    ],
+    "internals": {
+        "process_throttle_secs": 5
+    }
+}

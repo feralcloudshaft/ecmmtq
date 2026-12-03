@@ -1,0 +1,121 @@
+{
+    "db_url": "json:user_data/accounts/trades-KrakenTop50.json",
+    "bot_name": "Kraken Top50",
+    "is_bot": false,
+    "dry_run": true,
+    "strategy": "",
+    "auto_start": false,
+    "show_terminal": false,
+    "tmux": false,
+    "initial_state": "running",
+    "force_entry_enable": false,
+    "hyperopt_ignore_missing_space": true,
+    
+    "$schema": "https://schema.freqtrade.io/schema.json",
+    "max_open_trades": 3,
+    "stake_currency": "USD",
+    "max_stake_amount": 20000,
+    "stake_amount": 10000,
+    "tradable_balance_ratio": 0.99,
+    "fiat_display_currency": "USD",
+    "dry_run_wallet": 100000,
+    "cancel_open_orders_on_exit": true,
+    "trading_mode": "spot",
+    "unfilledtimeout": {
+        "entry": 25,
+        "exit": 25,
+        "exit_timeout_count": 0,
+        "unit": "minutes"
+    },
+    "entry_pricing": {
+        "price_side": "other",
+        "use_order_book": false,
+        "order_book_top": 1,
+        "price_last_balance": 0.0,
+        "check_depth_of_market": {
+            "enabled": false,
+            "bids_to_ask_delta": 1
+        }
+    },
+    "exit_pricing": {
+        "price_side": "other",
+        "use_order_book": false,
+        "order_book_top": 1
+    },
+    "exchange": {
+        "name": "kraken",
+        "key": "",
+        "secret": "",
+        "ccxt_async_config": {},
+        "use_public_trades": false,
+        "pair_whitelist": [
+            "AAVE/USD",
+            "ADA/USD",
+            "AKE/USD",
+            "ALGO/USD",
+            "AUD/USD",
+            "AVAX/USD",
+            "BILL/USD",
+            "BTC/USD",
+            "CC/USD",
+            "CXT/USD",
+            "DOGE/USD",
+            "ESPORTS/USD",
+            "ETH/USD",
+            "EUR/USD",
+            "EVAA/USD",
+            "FARTCOIN/USD",
+            "GBP/USD",
+            "GWEI/USD",
+            "HBAR/USD",
+            "HYPE/USD",
+            "ICP/USD",
+            "INJ/USD",
+            "LINK/USD",
+            "LTC/USD",
+            "NEAR/USD",
+            "NIGHT/USD",
+            "ONDO/USD",
+            "PAXG/USD",
+            "PEPE/USD",
+            "PLAY/USD",
+            "RE/USD",
+            "RENDER/USD",
+            "SKY/USD",
+            "SOL/USD",
+            "SPX/USD",
+            "STX/USD",
+            "SUI/USD",
+            "SYN/USD",
+            "TAO/USD",
+            "TRX/USD",
+            "UNI/USD",
+            "USDC/USD",
+            "USDG/USD",
+            "USDT/USD",
+            "WLD/USD",
+            "XLM/USD",
+            "XMR/USD",
+            "XRP/USD",
+            "ZAMA/USD",
+            "ZEC/USD"
+        ],
+        "pair_blacklist": [],
+        "ccxt_config": {
+            "enableRateLimit": true,
+            "rateLimit": 1000
+        }
+    },
+    "pairlists": [
+        {
+            "method": "StaticPairList"
+        }
+    ],
+    "data_server": {
+        "enabled": true,
+        "persist_to_disk": true
+    },
+    "internals": {
+        "process_throttle_secs": 5
+    }
+}
